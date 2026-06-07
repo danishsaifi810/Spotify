@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - DA-MART</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95); }
+        .gradient-text { background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .card-hover { transition: all 0.3s; }
+        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -12px rgba(0,0,0,0.15); }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="index.html" class="flex items-center space-x-2">
+                <div class="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center shadow-md">
+                    <i class="fas fa-store text-white text-xl"></i>
+                </div>
+                <span class="text-2xl font-bold gradient-text">DA-MART</span>
+            </a>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="index.html" class="text-gray-700 hover:text-blue-600">Home</a>
+                <a href="products.html" class="text-gray-700 hover:text-blue-600">Shop</a>
+                <a href="about.html" class="text-gray-700 hover:text-blue-600">About</a>
+                <a href="contact.html" class="text-gray-700 hover:text-blue-600">Contact</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a href="cart.html" class="relative">
+                    <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-shopping-cart text-gray-700 text-lg"></i>
+                    </div>
+                    <span id="cartCount" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                </a>
+                <div id="userSection" class="relative">
+                    <div id="notLoggedIn" class="flex items-center space-x-3">
+                        <a href="login.html" class="gradient-bg text-white px-5 py-2 rounded-full text-sm font-semibold">Login</a>
+                        <a href="signup.html" class="border border-blue-600 text-blue-600 px-5 py-2 rounded-full text-sm font-semibold">Signup</a>
+                    </div>
+                    <div id="loggedIn" class="hidden">
+                        <button id="userMenuBtn" class="flex items-center space-x-2">
+                            <div class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center">
+                                <i class="fas fa-user text-white text-sm"></i>
+                            </div>
+                            <span id="userNameDisplay" class="font-semibold text-sm"></span>
+                            <i class="fas fa-chevron-down text-xs text-gray-500"></i>
+                        </button>
+                        <div id="userDropdown" class="absolute right-0 mt-3 w-56 bg-white rounded-2xl shadow-xl hidden z-50 border overflow-hidden">
+                            <div class="p-4 border-b gradient-bg"><p class="font-semibold text-white" id="dropdownUserName"></p><p class="text-xs text-white/80" id="dropdownUserEmail"></p></div>
+                            <a href="profile.html" class="flex items-center px-4 py-3 hover:bg-gray-50 text-sm"><i class="fas fa-user w-5 text-gray-500"></i><span class="ml-3">My Profile</span></a>
+                            <a href="my-orders.html" class="flex items-center px-4 py-3 hover:bg-gray-50 text-sm"><i class="fas fa-box w-5 text-gray-500"></i><span class="ml-3">My Orders</span></a>
+                            <a href="wishlist.html" class="flex items-center px-4 py-3 hover:bg-gray-50 text-sm"><i class="fas fa-heart w-5 text-red-500"></i><span class="ml-3">Wishlist</span></a>
+                            <div class="border-t"></div>
+                            <a href="#" id="logoutBtn" class="flex items-center px-4 py-3 text-red-600 hover:bg-red-50 text-sm"><i class="fas fa-sign-out-alt w-5"></i><span class="ml-3">Logout</span></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-12">
+        <h1 class="text-3xl font-bold mb-8">Checkout 📦</h1>
+
+        <div class="flex flex-col lg:flex-row gap-8">
+            <div class="lg:w-2/3">
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold mb-4">Billing Details</h2>
+                    <form id="checkoutForm">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-gray-700 mb-2">Full Name *</label>
+                                <input type="text" id="fullName" required class="w-full border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-2">Email *</label>
+                                <input type="email" id="email" required class="w-full border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-2">Phone *</label>
+                                <input type="tel" id="phone" required class="w-full border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-2">Address *</label>
+                                <input type="text" id="address" required class="w-full border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-2">City *</label>
+                                <input type="text" id="city" required class="w-full border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-2">State *</label>
+                                <input type="text" id="state" required class="w-full border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-2">Pincode *</label>
+                                <input type="text" id="pincode" required class="w-full border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500" maxlength="6">
+                                <p class="text-xs text-gray-500 mt-1">Enter pincode to auto-fetch city & state</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-6">
+                            <h3 class="font-semibold mb-3">Payment Method</h3>
+                            <div class="space-y-2">
+                                <label class="flex items-center p-3 border rounded-xl cursor-pointer hover:bg-gray-50">
+                                    <input type="radio" name="paymentMethod" value="COD" checked class="mr-3">
+                                    <i class="fas fa-money-bill-wave text-green-600 text-xl mr-2"></i>
+                                    <span>Cash on Delivery</span>
+                                </label>
+                                <label class="flex items-center p-3 border rounded-xl cursor-pointer hover:bg-gray-50">
+                                    <input type="radio" name="paymentMethod" value="Card" class="mr-3">
+                                    <i class="fab fa-cc-visa text-blue-600 text-xl mr-2"></i>
+                                    <span>Credit/Debit Card</span>
+                                </label>
+                                <label class="flex items-center p-3 border rounded-xl cursor-pointer hover:bg-gray-50">
+                                    <input type="radio" name="paymentMethod" value="UPI" class="mr-3">
+                                    <i class="fab fa-google-pay text-purple-600 text-xl mr-2"></i>
+                                    <span>UPI (Google Pay, PhonePe, etc.)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="mt-6 w-full gradient-bg text-white py-3 rounded-xl font-semibold text-lg hover:shadow-lg transition">
+                            Place Order ✅
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="lg:w-1/3">
+                <div class="bg-white rounded-2xl shadow-lg p-6 sticky top-24">
+                    <h2 class="text-xl font-bold mb-4">Your Order</h2>
+                    <div id="orderItemsList" class="space-y-3 max-h-80 overflow-y-auto mb-4"></div>
+                    <div class="border-t pt-4">
+                        <div class="flex justify-between mb-2">
+                            <span>Subtotal:</span>
+                            <span id="subtotal">₹0</span>
+                        </div>
+                        <div class="flex justify-between mb-2">
+                            <span>Shipping:</span>
+                            <span id="shipping">Free</span>
+                        </div>
+                        <div class="flex justify-between pt-2 border-t">
+                            <span class="text-lg font-bold">Total:</span>
+                            <span id="total" class="text-2xl font-bold text-blue-600">₹0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-gray-900 text-white py-6 mt-12 text-center">
+        <p>&copy; 2025 DA-MART. All rights reserved.</p>
+    </footer>
+
+    <div id="toast" class="fixed bottom-20 right-4 bg-green-500 text-white px-4 py-2 rounded-lg hidden z-50"></div>
+
+    <script>
+        function updateNavbar() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const userName = localStorage.getItem('userName') || 'User';
+            const userEmail = localStorage.getItem('userEmail') || '';
+            document.getElementById('notLoggedIn').classList.toggle('hidden', isLoggedIn);
+            document.getElementById('loggedIn').classList.toggle('hidden', !isLoggedIn);
+            if (isLoggedIn) {
+                document.getElementById('userNameDisplay').innerText = userName.split(' ')[0];
+                document.getElementById('dropdownUserName').innerText = userName;
+                document.getElementById('dropdownUserEmail').innerText = userEmail;
+                document.getElementById('email').value = userEmail;
+                document.getElementById('fullName').value = userName;
+            }
+        }
+
+        document.getElementById('userMenuBtn')?.addEventListener('click', () => document.getElementById('userDropdown')?.classList.toggle('hidden'));
+        window.addEventListener('click', (e) => {
+            const btn = document.getElementById('userMenuBtn');
+            const dropdown = document.getElementById('userDropdown');
+            if (btn && dropdown && !btn.contains(e.target)) dropdown.classList.add('hidden');
+        });
+        document.getElementById('logoutBtn')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.clear();
+            window.location.href = 'index.html';
+        });
+
+        function getCart() { return JSON.parse(localStorage.getItem('cart') || '[]'); }
+        function updateCartCount() {
+            const cart = getCart();
+            const total = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+            document.getElementById('cartCount').innerText = total;
+        }
+
+        function displayOrderSummary() {
+            const cart = getCart();
+            let subtotal = 0, html = '';
+            cart.forEach(item => {
+                const itemTotal = item.price * (item.quantity || 1);
+                subtotal += itemTotal;
+                html += `<div class="flex justify-between text-sm py-2 border-b"><span>${item.name} x ${item.quantity || 1}</span><span class="font-semibold">₹${itemTotal.toLocaleString()}</span></div>`;
+            });
+            const shipping = subtotal > 499 ? 0 : 40;
+            document.getElementById('orderItemsList').innerHTML = html || '<p class="text-gray-500 text-center py-4">No items</p>';
+            document.getElementById('subtotal').innerText = `₹${subtotal.toLocaleString()}`;
+            document.getElementById('shipping').innerHTML = shipping === 0 ? 'Free' : `₹${shipping}`;
+            document.getElementById('total').innerText = `₹${(subtotal + shipping).toLocaleString()}`;
+            return { subtotal, shipping, total: subtotal + shipping, cart };
+        }
+
+        // 🔥 Auto-fetch location using pincode API
+        let pincodeTimeout;
+        document.getElementById('pincode').addEventListener('input', function() {
+            clearTimeout(pincodeTimeout);
+            const pincode = this.value;
+            if (pincode.length === 6 && /^\d+$/.test(pincode)) {
+                pincodeTimeout = setTimeout(() => {
+                    fetch(`https://api.postalpincode.in/pincode/${pincode}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data[0].Status === 'Success') {
+                                const postOffice = data[0].PostOffice[0];
+                                document.getElementById('city').value = postOffice.District || '';
+                                document.getElementById('state').value = postOffice.State || '';
+                                document.getElementById('city').classList.add('border-green-500');
+                                document.getElementById('state').classList.add('border-green-500');
+                                setTimeout(() => {
+                                    document.getElementById('city').classList.remove('border-green-500');
+                                    document.getElementById('state').classList.remove('border-green-500');
+                                }, 2000);
+                            } else {
+                                document.getElementById('city').value = '';
+                                document.getElementById('state').value = '';
+                            }
+                        })
+                        .catch(err => console.log('Pincode API error:', err));
+                }, 500);
+            }
+        });
+
+        document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            if (!isLoggedIn) {
+                alert('⚠️ Please login to place order!');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            const { subtotal, shipping, total, cart } = displayOrderSummary();
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            
+            const order = {
+                id: 'DA-' + Date.now(),
+                date: new Date().toLocaleString(),
+                name: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value,
+                city: document.getElementById('city').value,
+                state: document.getElementById('state').value,
+                pincode: document.getElementById('pincode').value,
+                paymentMethod: document.querySelector('input[name="paymentMethod"]:checked').value,
+                items: cart,
+                subtotal: subtotal,
+                shipping: shipping,
+                total: total,
+                status: 'Pending'
+            };
+            
+            const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+            orders.push(order);
+            localStorage.setItem('orders', JSON.stringify(orders));
+            localStorage.setItem('cart', '[]');
+            
+            alert('✅ Order placed successfully!');
+            window.location.href = 'my-orders.html';
+        });
+
+        // Check if logged in, otherwise redirect
+        if (localStorage.getItem('isLoggedIn') !== 'true') {
+            alert('⚠️ Please login to checkout!');
+            window.location.href = 'login.html';
+        }
+
+        updateNavbar();
+        updateCartCount();
+        displayOrderSummary();
+    </script>
+</body>
+</html>

@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>CheckCart - Online Shopping Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f3f4f6; }
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        .main-content { padding-top: 70px; }
+        .gradient-bg { background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95); }
+        .category-card, .product-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .category-card:hover, .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.15);
+        }
+        .container-custom {
+            width: 100%;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid #3B82F6;
+            display: inline-block;
+        }
+        .upcoming-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: bold;
+            z-index: 10;
+        }
+        .product-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            background: #10B981;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            z-index: 1100;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .line-clamp-1 {
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        @media (max-width: 1024px) {
+            .product-row { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+        }
+        @media (max-width: 640px) {
+            .product-row { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+            .section-title { font-size: 1.2rem; }
+            .categories-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        /* Dark mode styles (basic) */
+        body.dark-mode {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        body.dark-mode .bg-white, body.dark-mode .bg-gray-100, body.dark-mode .bg-gray-50 {
+            background-color: #1e293b !important;
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode .text-gray-700, body.dark-mode .text-gray-800, body.dark-mode .text-gray-900 {
+            color: #f1f5f9 !important;
+        }
+        body.dark-mode .navbar {
+            background-color: #0f172a !important;
+        }
+        body.dark-mode .gradient-bg {
+            background: linear-gradient(135deg, #0f172a, #1e1b4b) !important;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Top Bar -->
+    <div class="gradient-bg text-white text-xs py-2 hidden sm:block">
+        <div class="container-custom flex justify-between items-center">
+            <div class="flex space-x-6">
+                <span><i class="fas fa-phone-alt mr-1"></i> +91 98765 43210</span>
+                <span><i class="fas fa-envelope mr-1"></i> support@checkcart.com</span>
+            </div>
+            <div class="flex space-x-4">
+                <a href="#" class="text-white/80 hover:text-white"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="text-white/80 hover:text-white"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="text-white/80 hover:text-white"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="text-white/80 hover:text-white"><i class="fab fa-whatsapp"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container-custom py-3 flex justify-between items-center">
+            <a href="index.html" class="flex items-center space-x-2">
+                <img src="assets/images/logo.png" alt="CheckCart" class="h-8 w-auto md:h-10" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                <div class="w-8 h-8 md:w-10 md:h-10 gradient-bg rounded-lg flex items-center justify-center shadow-md hidden">
+                    <i class="fas fa-store text-white text-sm md:text-xl"></i>
+                </div>
+                <span class="text-lg md:text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">CheckCart</span>
+            </a>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="index.html" class="text-gray-700 hover:text-blue-600 font-medium">Home</a>
+                <a href="products.html" class="text-gray-700 hover:text-blue-600 font-medium">Shop</a>
+                <a href="about.html" class="text-gray-700 hover:text-blue-600 font-medium">About</a>
+                <a href="contact.html" class="text-gray-700 hover:text-blue-600 font-medium">Contact</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="darkModeToggle" class="w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition">
+                    <i class="fas fa-moon text-gray-700 text-lg"></i>
+                </button>
+                <div class="relative">
+                    <button id="notificationBell" class="relative w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition">
+                        <i class="fas fa-bell text-gray-700 text-lg"></i>
+                        <span id="notificationDot" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 hidden">0</span>
+                    </button>
+                    <div id="notificationDropdown" class="absolute right-0 mt-3 w-80 bg-white rounded-2xl shadow-xl hidden z-50 border overflow-hidden">
+                        <div class="p-3 border-b gradient-bg"><div class="flex justify-between items-center"><h3 class="font-bold text-white">Notifications</h3><button onclick="clearAllNotifications()" class="text-xs text-white/80 hover:underline">Clear all</button></div></div>
+                        <div id="notificationList" class="max-h-96 overflow-y-auto divide-y"><div class="p-4 text-center text-gray-500">No notifications</div></div>
+                    </div>
+                </div>
+                <a href="cart.html" class="relative">
+                    <div class="w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center"><i class="fas fa-shopping-cart text-gray-700 text-lg"></i></div>
+                    <span id="cartCount" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                </a>
+                <div id="userSection" class="relative">
+                    <div id="notLoggedIn" class="flex items-center space-x-3">
+                        <a href="login.html" class="gradient-bg text-white px-4 py-1.5 rounded-full text-sm font-semibold shadow-md">Login</a>
+                        <a href="signup.html" class="border border-blue-600 text-blue-600 px-4 py-1.5 rounded-full text-sm font-semibold">Signup</a>
+                    </div>
+                    <div id="loggedIn" class="hidden">
+                        <button id="userMenuBtn" class="flex items-center space-x-2">
+                            <div class="w-9 h-9 gradient-bg rounded-full flex items-center justify-center"><i class="fas fa-user text-white text-sm"></i></div>
+                            <span id="userNameDisplay" class="font-semibold text-sm hidden sm:inline"></span>
+                            <i class="fas fa-chevron-down text-xs text-gray-500"></i>
+                        </button>
+                        <div id="userDropdown" class="absolute right-0 mt-3 w-56 bg-white rounded-2xl shadow-xl hidden z-50 border overflow-hidden">
+                            <div class="p-4 border-b gradient-bg"><p class="font-semibold text-white" id="dropdownUserName"></p><p class="text-xs text-white/80" id="dropdownUserEmail"></p></div>
+                            <a href="profile.html" class="flex items-center px-4 py-3 hover:bg-gray-50 text-sm"><i class="fas fa-user w-5 text-gray-500"></i><span class="ml-3">My Profile</span></a>
+                            <a href="my-orders.html" class="flex items-center px-4 py-3 hover:bg-gray-50 text-sm"><i class="fas fa-box w-5 text-gray-500"></i><span class="ml-3">My Orders</span></a>
+                            <a href="wishlist.html" class="flex items-center px-4 py-3 hover:bg-gray-50 text-sm"><i class="fas fa-heart w-5 text-red-500"></i><span class="ml-3">Wishlist</span></a>
+                            <div class="border-t"></div>
+                            <a href="#" id="logoutBtn" class="flex items-center px-4 py-3 text-red-600 hover:bg-red-50 text-sm"><i class="fas fa-sign-out-alt w-5"></i><span class="ml-3">Logout</span></a>
+                        </div>
+                    </div>
+                </div>
+                <button id="mobileMenuBtn" class="md:hidden w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center"><i class="fas fa-bars text-gray-700"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="fixed inset-0 bg-black/50 z-50 hidden">
+        <div class="absolute right-0 top-0 bottom-0 w-64 bg-white shadow-xl">
+            <div class="p-4 border-b flex justify-between items-center"><span class="font-bold text-lg gradient-text">CheckCart</span><button id="closeMenuBtn" class="text-gray-500 text-2xl">&times;</button></div>
+            <div class="p-4 space-y-4">
+                <a href="index.html" class="flex items-center space-x-3 py-2 border-b"><i class="fas fa-home w-5 text-gray-500"></i><span>Home</span></a>
+                <a href="products.html" class="flex items-center space-x-3 py-2 border-b"><i class="fas fa-search w-5 text-blue-600"></i><span class="text-blue-600">Shop</span></a>
+                <a href="about.html" class="flex items-center space-x-3 py-2 border-b"><i class="fas fa-info-circle w-5 text-gray-500"></i><span>About</span></a>
+                <a href="contact.html" class="flex items-center space-x-3 py-2 border-b"><i class="fas fa-envelope w-5 text-gray-500"></i><span>Contact</span></a>
+                <a href="cart.html" class="flex items-center space-x-3 py-2 border-b"><i class="fas fa-shopping-cart w-5 text-gray-500"></i><span>Cart</span></a>
+                <div class="border-t pt-3 mt-2"><a href="login.html" class="gradient-bg text-white block text-center py-2 rounded-full mb-2">Login</a><a href="signup.html" class="border border-blue-600 text-blue-600 block text-center py-2 rounded-full">Signup</a></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Hero Banner -->
+        <div class="gradient-bg text-white py-16 text-center">
+            <h1 class="text-3xl md:text-5xl font-bold">Welcome to CheckCart</h1>
+            <p class="mt-2">Shop the best products at best prices</p>
+            <a href="products.html" class="inline-block mt-4 bg-white text-purple-600 px-6 py-2 rounded-full font-semibold shadow-md hover:shadow-lg transition">Shop Now →</a>
+        </div>
+
+        <!-- Categories Section -->
+        <div class="container-custom py-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="section-title">Shop by Category</h2>
+                <a href="products.html" class="text-blue-600 text-sm font-medium">View All <i class="fas fa-arrow-right text-xs"></i></a>
+            </div>
+            <div id="categoriesGrid" class="categories-grid"></div>
+        </div>
+
+        <!-- Featured Products (Coming Soon) -->
+        <div class="bg-gray-100 py-8">
+            <div class="container-custom">
+                <div class="text-center mb-8">
+                    <div class="inline-flex items-center gap-2 gradient-bg text-white px-4 py-1.5 rounded-full text-sm font-semibold mb-3 shadow-md">
+                        <i class="fas fa-fire text-yellow-400"></i> Coming Soon
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-gray-900">Featured <span class="gradient-bg bg-clip-text text-transparent">Products</span></h2>
+                    <p class="text-gray-500 mt-2">Exciting new arrivals coming to CheckCart soon!</p>
+                </div>
+                <div id="featuredGrid" class="product-row"></div>
+            </div>
+        </div>
+
+        <!-- Electronics Row -->
+        <div class="container-custom py-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="section-title"><i class="fas fa-mobile-alt text-blue-600 mr-2"></i> Electronics</h2>
+                <a href="products.html?category=Electronics" class="text-blue-600 text-sm">View All →</a>
+            </div>
+            <div id="electronicsRow" class="product-row"></div>
+        </div>
+
+        <!-- Fashion Row -->
+        <div class="bg-gray-100 py-6">
+            <div class="container-custom">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="section-title"><i class="fas fa-tshirt text-pink-600 mr-2"></i> Fashion</h2>
+                    <a href="products.html?category=Fashion" class="text-blue-600 text-sm">View All →</a>
+                </div>
+                <div id="fashionRow" class="product-row"></div>
+            </div>
+        </div>
+
+        <!-- Footwear Row -->
+        <div class="container-custom py-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="section-title"><i class="fas fa-shoe-prints text-green-600 mr-2"></i> Footwear</h2>
+                <a href="products.html?category=Footwear" class="text-blue-600 text-sm">View All →</a>
+            </div>
+            <div id="footwearRow" class="product-row"></div>
+        </div>
+
+        <!-- Home & Living Row -->
+        <div class="bg-gray-100 py-6">
+            <div class="container-custom">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="section-title"><i class="fas fa-home text-orange-600 mr-2"></i> Home & Living</h2>
+                    <a href="products.html?category=Home" class="text-blue-600 text-sm">View All →</a>
+                </div>
+                <div id="homeRow" class="product-row"></div>
+            </div>
+        </div>
+
+        <!-- USPs -->
+        <div class="bg-white py-6">
+            <div class="container-custom">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+                    <div><div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-1"><i class="fas fa-truck text-blue-600"></i></div><h3 class="font-semibold text-sm">Free Shipping</h3><p class="text-gray-500 text-xs">Above ₹499</p></div>
+                    <div><div class="w-10 h-10 bg-green-100 rounded-full mx-auto mb-1 flex items-center justify-center"><i class="fas fa-undo-alt text-green-600"></i></div><h3 class="font-semibold text-sm">Easy Returns</h3><p class="text-gray-500 text-xs">30-day policy</p></div>
+                    <div><div class="w-10 h-10 bg-purple-100 rounded-full mx-auto mb-1 flex items-center justify-center"><i class="fas fa-shield-alt text-purple-600"></i></div><h3 class="font-semibold text-sm">Secure Payment</h3><p class="text-gray-500 text-xs">100% secure</p></div>
+                    <div><div class="w-10 h-10 bg-orange-100 rounded-full mx-auto mb-1 flex items-center justify-center"><i class="fas fa-headset text-orange-600"></i></div><h3 class="font-semibold text-sm">24/7 Support</h3><p class="text-gray-500 text-xs">Dedicated team</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="gradient-bg text-white py-4 text-center">
+            <p>&copy; 2025 CheckCart. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ---------- SAMPLE DATA ----------
+        const sampleProducts = [
+            {id:1, name:"Wireless Headphones", category:"Electronics", price:2499, image:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300", quantity:15},
+            {id:2, name:"Smart Watch", category:"Electronics", price:3999, image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=300", quantity:8},
+            {id:3, name:"Running Shoes", category:"Footwear", price:2999, image:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=300", quantity:12},
+            {id:4, name:"Cotton T-Shirt", category:"Fashion", price:999, image:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=300", quantity:25},
+            {id:5, name:"Leather Jacket", category:"Fashion", price:4999, image:"https://images.unsplash.com/photo-1551028719-00167b16eac5?w=300", quantity:5},
+            {id:6, name:"Sports Shoes", category:"Footwear", price:3499, image:"https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=300", quantity:10},
+            {id:7, name:"Sofa Set", category:"Home", price:24999, image:"https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=300", quantity:4},
+            {id:8, name:"Coffee Table", category:"Home", price:8999, image:"https://images.unsplash.com/photo-1533090481720-856c6e3c1fdc?w=300", quantity:7}
+        ];
+        const sampleCategories = [
+            {name:"Electronics", icon:"fas fa-mobile-alt"},
+            {name:"Fashion", icon:"fas fa-tshirt"},
+            {name:"Footwear", icon:"fas fa-shoe-prints"},
+            {name:"Home", icon:"fas fa-home"}
+        ];
+
+        if(!localStorage.getItem('products')) localStorage.setItem('products', JSON.stringify(sampleProducts));
+        if(!localStorage.getItem('categories')) localStorage.setItem('categories', JSON.stringify(sampleCategories));
+
+        function getProducts() { return JSON.parse(localStorage.getItem('products') || '[]'); }
+        function getCategories() { return JSON.parse(localStorage.getItem('categories') || '[]'); }
+        function getCart() { return JSON.parse(localStorage.getItem('cart') || '[]'); }
+        function saveCart(cart) { localStorage.setItem('cart', JSON.stringify(cart)); updateCartCount(); }
+        function updateCartCount() { let total = getCart().reduce((s,i) => s + (i.quantity||1), 0); document.getElementById('cartCount').innerText = total; }
+        function showToast(msg) { let t = document.getElementById('toast'); t.innerText = msg; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2000); }
+        
+        function addToCart(product, event) {
+            if(event) event.stopPropagation();
+            let cart = getCart();
+            let existing = cart.find(i => i.id === product.id);
+            if(existing) existing.quantity = (existing.quantity||1) + 1;
+            else cart.push({ id: product.id, name: product.name, price: product.price, quantity: 1, image: product.image });
+            saveCart(cart);
+            showToast('✅ ' + product.name + ' added to cart!');
+        }
+
+        // Available product card (Add to Cart)
+        function renderAvailableCard(p) {
+            return `<div class="product-card bg-white rounded-xl shadow-md overflow-hidden relative cursor-pointer" onclick="window.location.href='product-detail.html?id=${p.id}'">
+                        <div class="absolute top-2 right-2 bg-green-500 text-white text-xs px-2 py-1 rounded-full">✓ In Stock</div>
+                        <div class="h-40 bg-gray-100"><img src="${p.image}" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/300'"></div>
+                        <div class="p-3">
+                            <h3 class="font-semibold text-gray-800 text-sm line-clamp-1">${p.name}</h3>
+                            <p class="text-blue-600 font-bold text-lg mt-1">₹${p.price.toLocaleString()}</p>
+                            <button onclick="event.stopPropagation(); addToCart({id:${p.id}, name:'${p.name.replace(/'/g, "\\'")}', price:${p.price}, image:'${p.image}'}, event)" class="mt-2 w-full gradient-bg text-white py-1.5 rounded-lg text-sm font-semibold"><i class="fas fa-shopping-cart mr-1"></i> Add to Cart</button>
+                        </div>
+                    </div>`;
+        }
+
+        // Featured product card (Coming Soon - no click)
+        function renderComingSoonCard(p) {
+            return `<div class="product-card bg-white rounded-xl shadow-md overflow-hidden relative cursor-default">
+                        <div class="upcoming-badge"><i class="fas fa-clock mr-1"></i> Coming Soon</div>
+                        <div class="h-40 bg-gray-100"><img src="${p.image}" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/300'"></div>
+                        <div class="p-3">
+                            <h3 class="font-semibold text-gray-800 text-sm line-clamp-1">${p.name}</h3>
+                            <p class="text-blue-600 font-bold text-lg mt-1">₹${p.price.toLocaleString()}</p>
+                            <button class="mt-2 w-full bg-gray-200 text-gray-500 py-1.5 rounded-lg text-sm font-semibold cursor-not-allowed" disabled><i class="fas fa-hourglass-half mr-1"></i> Coming Soon</button>
+                        </div>
+                    </div>`;
+        }
+
+        function displayCategories() {
+            let cats = getCategories();
+            let container = document.getElementById('categoriesGrid');
+            if(!cats.length) { container.innerHTML = '<div class="text-center text-gray-500 col-span-full">No categories</div>'; return; }
+            container.innerHTML = cats.map(c => `<div class="category-card bg-white rounded-xl shadow-md p-4 text-center cursor-pointer hover:shadow-lg" onclick="window.location.href='products.html?category=${c.name}'">
+                <div class="w-16 h-16 mx-auto gradient-bg rounded-xl flex items-center justify-center"><i class="${c.icon} text-white text-2xl"></i></div>
+                <h3 class="font-semibold text-gray-800 mt-2">${c.name}</h3>
+                <p class="text-xs text-gray-500 mt-1">Shop Now →</p>
+            </div>`).join('');
+        }
+
+        function displayFeatured() {
+            let products = getProducts();
+            let featured = products.slice(0, 4);
+            let container = document.getElementById('featuredGrid');
+            if(!featured.length) { container.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">No featured products</div>'; return; }
+            container.innerHTML = featured.map(p => renderComingSoonCard(p)).join('');
+        }
+
+        function displayCategoryRows() {
+            let products = getProducts();
+            let elec = products.filter(p => p.category === 'Electronics').slice(0,4);
+            let fashion = products.filter(p => p.category === 'Fashion').slice(0,4);
+            let footwear = products.filter(p => p.category === 'Footwear').slice(0,4);
+            let home = products.filter(p => p.category === 'Home').slice(0,4);
+            document.getElementById('electronicsRow').innerHTML = elec.length ? elec.map(p => renderAvailableCard(p)).join('') : '<div class="col-span-full text-center py-8 text-gray-500">No electronics products</div>';
+            document.getElementById('fashionRow').innerHTML = fashion.length ? fashion.map(p => renderAvailableCard(p)).join('') : '<div class="col-span-full text-center py-8 text-gray-500">No fashion products</div>';
+            document.getElementById('footwearRow').innerHTML = footwear.length ? footwear.map(p => renderAvailableCard(p)).join('') : '<div class="col-span-full text-center py-8 text-gray-500">No footwear products</div>';
+            document.getElementById('homeRow').innerHTML = home.length ? home.map(p => renderAvailableCard(p)).join('') : '<div class="col-span-full text-center py-8 text-gray-500">No home products</div>';
+        }
+
+        // ---------- DARK MODE ----------
+        (function() {
+            if(localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark-mode');
+            const btn = document.getElementById('darkModeToggle');
+            if(btn) {
+                if(document.body.classList.contains('dark-mode')) btn.innerHTML = '<i class="fas fa-sun text-yellow-400 text-lg"></i>';
+                btn.addEventListener('click', () => {
+                    document.body.classList.toggle('dark-mode');
+                    localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+                    btn.innerHTML = document.body.classList.contains('dark-mode') ? '<i class="fas fa-sun text-yellow-400 text-lg"></i>' : '<i class="fas fa-moon text-gray-700 text-lg"></i>';
+                });
+            }
+        })();
+
+        // ---------- NAVBAR LOGIN/LOGOUT ----------
+        function updateNavbar() {
+            let isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            let notDiv = document.getElementById('notLoggedIn');
+            let loggedDiv = document.getElementById('loggedIn');
+            if(notDiv && loggedDiv) {
+                notDiv.classList.toggle('hidden', isLoggedIn);
+                loggedDiv.classList.toggle('hidden', !isLoggedIn);
+                if(isLoggedIn && document.getElementById('userNameDisplay')) {
+                    let name = localStorage.getItem('userName') || 'User';
+                    document.getElementById('userNameDisplay').innerText = name.split(' ')[0];
+                }
+            }
+        }
+        document.getElementById('userMenuBtn')?.addEventListener('click', () => document.getElementById('userDropdown')?.classList.toggle('hidden'));
+        window.addEventListener('click', (e) => { let btn = document.getElementById('userMenuBtn'), dd = document.getElementById('userDropdown'); if(btn && dd && !btn.contains(e.target)) dd.classList.add('hidden'); });
+        document.getElementById('logoutBtn')?.addEventListener('click', (e) => { e.preventDefault(); localStorage.clear(); window.location.href = 'index.html'; });
+
+        // ---------- NOTIFICATIONS ----------
+        function getNotifications() { return JSON.parse(localStorage.getItem('user_notifications') || '[]'); }
+        function updateNotificationBadge() {
+            let unread = getNotifications().filter(n => !n.read).length;
+            let dot = document.getElementById('notificationDot');
+            if(unread > 0) { dot.innerText = unread > 9 ? '9+' : unread; dot.classList.remove('hidden'); }
+            else dot.classList.add('hidden');
+        }
+        function renderNotificationList() {
+            let notifs = getNotifications();
+            let container = document.getElementById('notificationList');
+            if(!notifs.length) { container.innerHTML = '<div class="p-4 text-center text-gray-500">No notifications</div>'; return; }
+            container.innerHTML = notifs.map(n => `<div class="p-3 hover:bg-gray-50 cursor-pointer ${n.read ? 'opacity-75' : 'bg-blue-50'}" onclick="markAsRead(${n.id})"><div class="flex gap-3"><div class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center"><i class="fas fa-star text-white text-sm"></i></div><div class="flex-1"><p class="font-semibold text-gray-800 text-sm">${n.title}</p><p class="text-xs text-gray-500">${n.message}</p><p class="text-xs text-gray-400 mt-1">${new Date(n.timestamp).toLocaleTimeString()}</p></div>${!n.read ? '<div class="w-2 h-2 bg-blue-600 rounded-full mt-2"></div>' : ''}</div></div>`).join('');
+        }
+        function markAsRead(id) { let notifs = getNotifications().map(n => n.id === id ? {...n, read:true} : n); localStorage.setItem('user_notifications', JSON.stringify(notifs)); updateNotificationBadge(); renderNotificationList(); }
+        window.clearAllNotifications = function() { if(confirm('Clear all?')) localStorage.setItem('user_notifications', '[]'); updateNotificationBadge(); renderNotificationList(); };
+        document.getElementById('notificationBell')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            document.getElementById('notificationDropdown').classList.toggle('hidden');
+            let notifs = getNotifications();
+            if(notifs.some(n => !n.read)) {
+                let updated = notifs.map(n => ({...n, read:true}));
+                localStorage.setItem('user_notifications', JSON.stringify(updated));
+                updateNotificationBadge(); renderNotificationList();
+            }
+        });
+        window.addEventListener('click', (e) => { let bell = document.getElementById('notificationBell'), dd = document.getElementById('notificationDropdown'); if(bell && dd && !bell.contains(e.target) && !dd.contains(e.target)) dd.classList.add('hidden'); });
+
+        // Mobile menu
+        document.getElementById('mobileMenuBtn')?.addEventListener('click', () => document.getElementById('mobileMenu').classList.remove('hidden'));
+        document.getElementById('closeMenuBtn')?.addEventListener('click', () => document.getElementById('mobileMenu').classList.add('hidden'));
+        document.getElementById('mobileMenu')?.addEventListener('click', (e) => { if(e.target === document.getElementById('mobileMenu')) document.getElementById('mobileMenu').classList.add('hidden'); });
+
+        // ---------- INIT ----------
+        displayCategories();
+        displayFeatured();
+        displayCategoryRows();
+        updateCartCount();
+        updateNavbar();
+        updateNotificationBadge();
+        renderNotificationList();
+        console.log('✅ CheckCart fully loaded');
+    </script>
+</body>
+</html>

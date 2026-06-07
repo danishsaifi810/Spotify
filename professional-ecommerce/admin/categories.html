@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories - CheckCart Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        * { font-family: 'Inter', sans-serif; }
+        .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 288px; background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95); color: white; overflow-y: auto; z-index: 50; }
+        .main-content { margin-left: 288px; overflow-y: auto; height: 100vh; flex: 1; }
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
+        .gradient-bg { background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95); }
+        .category-card { transition: all 0.3s; }
+        .category-card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -12px rgba(0,0,0,0.15); }
+        .image-preview { position: relative; display: inline-block; margin: 5px; }
+        .image-preview img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; border: 2px solid #ddd; }
+        .image-preview .remove-btn { position: absolute; top: -8px; right: -8px; background: red; color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 12px; cursor: pointer; }
+        .upload-area { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.3s; }
+        .upload-area:hover { border-color: #3B82F6; background: #eff6ff; }
+        .animate-pulse-slow { animation: pulseSlow 3s ease-in-out infinite; }
+        @keyframes pulseSlow { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #3B82F6, #8B5CF6); border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="p-6 text-center border-b border-white/10">
+                <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg animate-pulse-slow">
+                    <i class="fas fa-store text-3xl text-white"></i>
+                </div>
+                <h2 class="text-2xl font-bold tracking-tight">CheckCart</h2>
+                <p class="text-xs text-white/60 mt-1">Admin Panel v2.0</p>
+            </div>
+            <nav class="mt-6 px-4">
+                <a href="index.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-tachometer-alt w-5"></i><span class="ml-3">Dashboard</span></a>
+                <a href="orders.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-shopping-cart w-5"></i><span class="ml-3">Orders</span></a>
+                <a href="payments.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-credit-card w-5"></i><span class="ml-3">Payments</span></a>
+                <a href="products.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-box w-5"></i><span class="ml-3">Products</span></a>
+                <a href="featured.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-star w-5"></i><span class="ml-3">Featured</span></a>
+                <a href="banners.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-image w-5"></i><span class="ml-3">Banners</span></a>
+                <a href="categories.html" class="flex items-center py-3 px-4 rounded-xl mb-2 bg-white/20"><i class="fas fa-tags w-5"></i><span class="ml-3">Categories</span></a>
+                <a href="users.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-users w-5"></i><span class="ml-3">Users</span></a>
+                <a href="notifications.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-bell w-5"></i><span class="ml-3">Notifications</span></a>
+                <a href="settings.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-cog w-5"></i><span class="ml-3">Settings</span></a>
+            </nav>
+            <div class="absolute bottom-0 w-72 p-6 border-t border-white/10">
+                <button onclick="logout()" class="flex items-center w-full py-3 px-4 bg-red-500/20 hover:bg-red-500 rounded-xl"><i class="fas fa-sign-out-alt w-5"></i><span class="ml-3">Logout</span></button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-10">
+                <div class="px-8 py-4 flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Category Management</h1>
+                        <p class="text-sm text-gray-500 mt-0.5">Manage store categories ☁️ Cloud Synced</p>
+                    </div>
+                    <button onclick="openAddModal()" class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-5 py-2 rounded-xl text-sm font-semibold shadow-lg hover:shadow-xl transition">+ Add Category</button>
+                </div>
+            </div>
+            <div class="p-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="categoriesGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Modal -->
+    <div id="categoryModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg m-4 p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold" id="modalTitle">Add Category</h2>
+                <button onclick="closeModal()" class="text-gray-400 text-2xl hover:text-gray-600">&times;</button>
+            </div>
+            <form id="categoryForm">
+                <input type="hidden" id="editId" value="">
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Category Name *</label>
+                    <input type="text" id="categoryName" required class="w-full border rounded-xl px-3 py-2">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Category Icon</label>
+                    <select id="categoryIcon" class="w-full border rounded-xl px-3 py-2">
+                        <option value="fas fa-mobile-alt">📱 Electronics</option>
+                        <option value="fas fa-tshirt">👕 Fashion</option>
+                        <option value="fas fa-shoe-prints">👟 Footwear</option>
+                        <option value="fas fa-home">🏠 Home</option>
+                        <option value="fas fa-book">📚 Books</option>
+                        <option value="fas fa-gamepad">🎮 Gaming</option>
+                        <option value="fas fa-apple-alt">🍎 Grocery</option>
+                        <option value="fas fa-futbol">⚽ Sports</option>
+                        <option value="fas fa-car">🚗 Automotive</option>
+                        <option value="fas fa-gem">💎 Jewelry</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Image (Optional)</label>
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"></i>
+                        <p class="text-gray-500" id="uploadText">Click to upload image</p>
+                        <img id="catImagePreview" src="" class="w-32 h-24 object-cover rounded-lg hidden mx-auto mt-2">
+                        <input type="file" id="imageUpload" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                    </div>
+                    <input type="hidden" id="categoryImage" value="">
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-2 rounded-xl font-semibold">Save Category</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const sbUrl = 'https://prwniltnnnentdknnctk.supabase.co';
+const sbKey = 'sb_publishable_BrTgkESqRVH09KN6EZ5peA_QpV4jWQO';
+const db = window.supabase.createClient(sbUrl, sbKey);
+console.log('✅ Supabase ready');
+
+let allCats = [];
+let editId = null;
+
+function checkAdmin() { if(localStorage.getItem('adminLoggedIn')!=='true') location.href='login.html'; }
+function logout() { localStorage.removeItem('adminLoggedIn'); location.href='login.html'; }
+
+function generateId() {
+    return Math.floor(100000 + Math.random() * 900000);
+}
+
+async function loadCats() {
+    const { data, error } = await db.from('categories').select('*').order('name');
+    if (!error && data) {
+        allCats = data;
+        localStorage.setItem('categories', JSON.stringify(data));
+        return data;
+    }
+    return JSON.parse(localStorage.getItem('categories') || '[]');
+}
+
+async function saveCat(cat) {
+    const { error } = await db.from('categories').upsert({
+        id: cat.id,
+        name: cat.name,
+        icon: cat.icon,
+        image: cat.image || null,
+        created_at: cat.created_at || new Date().toISOString()
+    });
+    if (error) { alert('❌ Save failed: ' + error.message); return false; }
+    localStorage.setItem('categories', JSON.stringify(allCats));
+    return true;
+}
+
+async function deleteCat(id) {
+    const { error } = await db.from('categories').delete().eq('id', id);
+    if (error) { alert('❌ Delete failed: ' + error.message); return false; }
+    localStorage.setItem('categories', JSON.stringify(allCats));
+    return true;
+}
+
+function renderCats() {
+    const grid = document.getElementById('categoriesGrid');
+    if (allCats.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">No categories. Click "+ Add Category"</div>';
+        return;
+    }
+    grid.innerHTML = allCats.map((cat, i) => `
+        <div class="category-card bg-white rounded-2xl shadow-lg overflow-hidden">
+            <div class="h-32 gradient-bg flex items-center justify-center relative">
+                ${cat.image ? `<img src="${cat.image}" class="w-full h-full object-cover">` : `<i class="${cat.icon || 'fas fa-tag'} text-5xl text-white"></i>`}
+            </div>
+            <div class="p-4">
+                <h3 class="font-bold text-lg text-gray-800">${cat.name}</h3>
+                <div class="flex gap-2 mt-3">
+                    <button onclick="editCat(${i})" class="flex-1 bg-yellow-500 text-white py-2 rounded-xl text-sm hover:bg-yellow-600">✏️ Edit</button>
+                    <button onclick="removeCat(${i})" class="flex-1 bg-red-500 text-white py-2 rounded-xl text-sm hover:bg-red-600">🗑️ Delete</button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function handleImageUpload(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('categoryImage').value = e.target.result;
+            const preview = document.getElementById('catImagePreview');
+            preview.src = e.target.result;
+            preview.classList.remove('hidden');
+            document.getElementById('uploadText').classList.add('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+}
+document.getElementById('uploadArea').addEventListener('click', () => document.getElementById('imageUpload').click());
+
+function openAddModal() {
+    editId = null;
+    document.getElementById('editId').value = '';
+    document.getElementById('categoryForm').reset();
+    document.getElementById('categoryImage').value = '';
+    document.getElementById('catImagePreview').classList.add('hidden');
+    document.getElementById('uploadText').classList.remove('hidden');
+    document.getElementById('modalTitle').innerText = 'Add Category';
+    document.getElementById('categoryModal').style.display = 'flex';
+}
+
+function closeModal() {
+    document.getElementById('categoryModal').style.display = 'none';
+}
+
+function editCat(i) {
+    const cat = allCats[i];
+    editId = cat.id;
+    document.getElementById('editId').value = cat.id;
+    document.getElementById('categoryName').value = cat.name;
+    document.getElementById('categoryIcon').value = cat.icon || 'fas fa-mobile-alt';
+    document.getElementById('categoryImage').value = cat.image || '';
+    if (cat.image) {
+        document.getElementById('catImagePreview').src = cat.image;
+        document.getElementById('catImagePreview').classList.remove('hidden');
+        document.getElementById('uploadText').classList.add('hidden');
+    } else {
+        document.getElementById('catImagePreview').classList.add('hidden');
+        document.getElementById('uploadText').classList.remove('hidden');
+    }
+    document.getElementById('modalTitle').innerText = 'Edit Category';
+    document.getElementById('categoryModal').style.display = 'flex';
+}
+
+async function removeCat(i) {
+    if (!confirm('Delete this category?')) return;
+    const cat = allCats[i];
+    const ok = await deleteCat(cat.id);
+    if (ok) {
+        allCats.splice(i, 1);
+        renderCats();
+        alert('✅ Deleted!');
+    }
+}
+
+document.getElementById('categoryForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const cat = {
+        id: editId || generateId(),
+        name: document.getElementById('categoryName').value,
+        icon: document.getElementById('categoryIcon').value,
+        image: document.getElementById('categoryImage').value || null,
+        created_at: new Date().toISOString()
+    };
+
+    if (editId) {
+        const idx = allCats.findIndex(c => c.id == editId);
+        if (idx >= 0) allCats[idx] = cat;
+    } else {
+        allCats.push(cat);
+    }
+
+    const ok = await saveCat(cat);
+    if (ok) {
+        closeModal();
+        renderCats();
+        alert(editId ? '✅ Updated!' : '✅ Added!');
+    }
+});
+
+async function init() {
+    checkAdmin();
+    allCats = await loadCats();
+    if (allCats.length === 0) {
+        allCats = [
+            { id: 1001, name: 'Electronics', icon: 'fas fa-mobile-alt', image: null },
+            { id: 1002, name: 'Fashion', icon: 'fas fa-tshirt', image: null },
+            { id: 1003, name: 'Footwear', icon: 'fas fa-shoe-prints', image: null },
+            { id: 1004, name: 'Home', icon: 'fas fa-home', image: null }
+        ];
+        for (let c of allCats) await saveCat(c);
+    }
+    renderCats();
+}
+
+init();
+    </script>
+</body>
+</html>

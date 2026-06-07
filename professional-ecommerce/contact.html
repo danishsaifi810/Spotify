@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - DA-MART</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- Supabase JS Library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Database Config -->
+<script src="firebase-config.js"></script>
+
+</head>
+<body class="bg-gray-50">
+
+    <!-- ================= NAVBAR ================= -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="index.html" class="flex items-center space-x-2">
+                <img src="assets/images/DA-Mart.png" alt="DA-MART Logo" class="h-10 w-auto">
+                <span class="text-2xl font-bold text-blue-600">DA-MART</span>
+            </a>
+
+            <div class="flex items-center space-x-6">
+                <a href="index.html" class="text-gray-700 hover:text-blue-600">Home</a>
+                <a href="products.html" class="text-gray-700 hover:text-blue-600">Shop</a>
+                <a href="about.html" class="text-gray-700 hover:text-blue-600">About</a>
+                <a href="contact.html" class="text-blue-600 font-semibold">Contact</a>
+                <a href="cart.html" class="relative">
+                    <i class="fas fa-shopping-cart text-2xl text-gray-700"></i>
+                    <span id="cartCount" class="absolute -top-2 -right-3 bg-red-500 text-white text-xs rounded-full px-1.5 py-0.5">0</span>
+                </a>
+
+                <div id="userSection" class="relative">
+                    <div id="notLoggedIn" class="flex items-center space-x-3">
+                        <a href="login.html" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">Login</a>
+                        <a href="signup.html" class="border border-blue-600 text-blue-600 px-4 py-2 rounded-lg text-sm font-semibold">Signup</a>
+                    </div>
+                    <div id="loggedIn" class="hidden">
+                        <button id="userMenuBtn" class="flex items-center space-x-1">
+                            <i class="fas fa-user-circle text-2xl text-gray-700"></i>
+                            <span id="userNameDisplay" class="text-sm font-semibold"></span>
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </button>
+                        <div id="userDropdown" class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl hidden">
+                            <a href="profile.html" class="block px-4 py-2 hover:bg-gray-100">My Profile</a>
+                            <a href="my-orders.html" class="block px-4 py-2 hover:bg-gray-100">My Orders</a>
+                            <a href="wishlist.html" class="block px-4 py-2 hover:bg-gray-100">Wishlist</a>
+                            <hr>
+                            <a href="#" id="logoutBtn" class="block px-4 py-2 text-red-600 hover:bg-gray-100">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ================= CONTACT HERO ================= -->
+    <section class="relative bg-gradient-to-r from-blue-600 to-purple-600 text-white py-16">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-4xl font-bold mb-4">Get in Touch 📞</h1>
+            <p class="text-xl">We'd love to hear from you!</p>
+        </div>
+    </section>
+
+    <!-- ================= CONTENT ================= -->
+    <section class="container mx-auto px-4 py-16">
+        <div class="flex flex-col lg:flex-row gap-12">
+            <!-- Contact Form -->
+            <div class="lg:w-1/2">
+                <div class="bg-white rounded-lg shadow-md p-8">
+                    <h2 class="text-2xl font-bold mb-6">Send us a Message</h2>
+                    <form id="contactForm">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">Your Name *</label>
+                            <input type="text" id="contactName" required 
+                                   class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:border-blue-600">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">Email Address *</label>
+                            <input type="email" id="contactEmail" required 
+                                   class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:border-blue-600">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">Subject *</label>
+                            <select id="contactSubject" required class="w-full border rounded-lg px-4 py-2">
+                                <option value="">Select Subject</option>
+                                <option value="Order">Order Related</option>
+                                <option value="Product">Product Inquiry</option>
+                                <option value="Return">Return/Refund</option>
+                                <option value="Feedback">Feedback</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 mb-2">Message *</label>
+                            <textarea id="contactMessage" rows="5" required 
+                                      class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:border-blue-600"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700">
+                            Send Message ✉️
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Contact Info -->
+            <div class="lg:w-1/2">
+                <div class="bg-white rounded-lg shadow-md p-8 mb-6">
+                    <h2 class="text-2xl font-bold mb-6">Contact Information</h2>
+                    <div class="space-y-4">
+                        <div class="flex items-start space-x-4">
+                            <i class="fas fa-map-marker-alt text-2xl text-blue-600 mt-1"></i>
+                            <div>
+                                <h3 class="font-semibold">Our Address</h3>
+                                <p class="text-gray-600">123, Tech Park, Sector 62,<br>Noida, Uttar Pradesh - 201301</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <i class="fas fa-phone-alt text-2xl text-blue-600 mt-1"></i>
+                            <div>
+                                <h3 class="font-semibold">Phone Number</h3>
+                                <p class="text-gray-600">+91 8107456532</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <i class="fas fa-envelope text-2xl text-blue-600 mt-1"></i>
+                            <div>
+                                <h3 class="font-semibold">Email Address</h3>
+                                <p class="text-gray-600">dsaifi2612@gmail.com</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <i class="fas fa-clock text-2xl text-blue-600 mt-1"></i>
+                            <div>
+                                <h3 class="font-semibold">Business Hours</h3>
+                                <p class="text-gray-600">Monday - Saturday: 10:00 AM - 7:00 PM</p>
+                                <p class="text-gray-600">Sunday: Closed</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Social Links -->
+                <div class="bg-white rounded-lg shadow-md p-8">
+                    <h2 class="text-2xl font-bold mb-6">Connect With Us</h2>
+                    <div class="flex space-x-6 justify-center">
+                        <div class="text-center cursor-pointer">
+                            <i class="fab fa-facebook text-4xl text-blue-700 hover:opacity-75"></i>
+                            <p class="text-sm mt-1">Facebook</p>
+                        </div>
+                        <div class="text-center cursor-pointer">
+                            <i class="fab fa-instagram text-4xl text-pink-600 hover:opacity-75"></i>
+                            <p class="text-sm mt-1">Instagram</p>
+                        </div>
+                        <div class="text-center cursor-pointer">
+                            <i class="fab fa-twitter text-4xl text-blue-500 hover:opacity-75"></i>
+                            <p class="text-sm mt-1">Twitter</p>
+                        </div>
+                        <div class="text-center cursor-pointer">
+                            <i class="fab fa-whatsapp text-4xl text-green-500 hover:opacity-75"></i>
+                            <p class="text-sm mt-1">WhatsApp</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section class="bg-gray-100 py-16">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12">Frequently Asked Questions ❓</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                <div class="bg-white rounded-lg p-6 shadow-md">
+                    <h3 class="font-semibold text-lg mb-2">How long does delivery take?</h3>
+                    <p class="text-gray-600">Usually 3-5 business days depending on your location.</p>
+                </div>
+                <div class="bg-white rounded-lg p-6 shadow-md">
+                    <h3 class="font-semibold text-lg mb-2">What is your return policy?</h3>
+                    <p class="text-gray-600">30-day easy return policy on all products.</p>
+                </div>
+                <div class="bg-white rounded-lg p-6 shadow-md">
+                    <h3 class="font-semibold text-lg mb-2">Do you offer cash on delivery?</h3>
+                    <p class="text-gray-600">Yes, COD is available on orders above ₹499.</p>
+                </div>
+                <div class="bg-white rounded-lg p-6 shadow-md">
+                    <h3 class="font-semibold text-lg mb-2">How to track my order?</h3>
+                    <p class="text-gray-600">Go to My Orders section and click Track Order.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="bg-gray-800 text-white py-6 mt-12 text-center">
+        <p>&copy; 2025 DA-MART. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Update navbar
+        function updateNavbar() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const userName = localStorage.getItem('userName') || 'User';
+            const notLoggedInDiv = document.getElementById('notLoggedIn');
+            const loggedInDiv = document.getElementById('loggedIn');
+            const userNameSpan = document.getElementById('userNameDisplay');
+            
+            if (isLoggedIn) {
+                if (notLoggedInDiv) notLoggedInDiv.classList.add('hidden');
+                if (loggedInDiv) loggedInDiv.classList.remove('hidden');
+                if (userNameSpan) userNameSpan.innerText = userName.split(' ')[0];
+            } else {
+                if (notLoggedInDiv) notLoggedInDiv.classList.remove('hidden');
+                if (loggedInDiv) loggedInDiv.classList.add('hidden');
+            }
+        }
+        
+        // Cart count
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const cartCount = document.getElementById('cartCount');
+            if (cartCount) {
+                cartCount.innerText = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+            }
+        }
+        
+        // Logout
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('userEmail');
+                localStorage.removeItem('userName');
+                window.location.href = 'index.html';
+            });
+        }
+        
+        // Contact form
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('contactName').value;
+            const subject = document.getElementById('contactSubject').value;
+            
+            alert(`Thank you ${name}! We have received your message regarding "${subject}". Our team will get back to you within 24 hours.`);
+            this.reset();
+        });
+        
+        // Initialize
+        updateNavbar();
+        updateCartCount();
+        
+        // Load user email if logged in
+        const userEmail = localStorage.getItem('userEmail');
+        if (userEmail && document.getElementById('contactEmail')) {
+            document.getElementById('contactEmail').value = userEmail;
+        }
+    </script>
+</body>
+</html>

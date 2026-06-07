@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Detail - DA-MART</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #3B82F6, #8B5CF6); }
+        .toast { position: fixed; bottom: 80px; right: 20px; background: #10B981; color: white; padding: 12px 24px; border-radius: 12px; z-index: 1000; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-3 py-2 flex justify-between items-center">
+            <a href="index.html" class="flex items-center space-x-2">
+                <div class="w-8 h-8 gradient-bg rounded-lg flex items-center justify-center"><i class="fas fa-store text-white text-sm"></i></div>
+                <span class="text-lg font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">DA-MART</span>
+            </a>
+            <div class="flex items-center space-x-3">
+                <a href="cart.html" class="relative">
+                    <div class="w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center"><i class="fas fa-shopping-cart text-gray-700"></i></div>
+                    <span id="cartCount" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                </a>
+                <a href="login.html" class="gradient-bg text-white px-4 py-1.5 rounded-full text-sm font-semibold">Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-6" id="productDetailContainer">
+        <div class="text-center py-20"><i class="fas fa-spinner fa-spin text-3xl text-blue-600"></i><p class="mt-2">Loading...</p></div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script>
+        function getProducts() { return JSON.parse(localStorage.getItem('products') || '[]'); }
+        function getCart() { return JSON.parse(localStorage.getItem('cart') || '[]'); }
+        
+        function showToast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2000); }
+        
+        function updateCartCount() {
+            const cart = getCart();
+            const total = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+            document.getElementById('cartCount').innerText = total;
+        }
+
+        // 🔥 FIXED: Add to Cart function for detail page
+        function addToCartFromDetail(productId, productName, productPrice, productStock, productImage) {
+            if (productStock === 0) {
+                showToast('❌ Out of stock!');
+                return false;
+            }
+            
+            let cart = getCart();
+            const existingItem = cart.find(item => item.id === productId);
+            let selectedQty = parseInt(document.getElementById('selectedQty')?.innerText || 1);
+            
+            if (existingItem) {
+                if (existingItem.quantity + selectedQty > productStock) {
+                    showToast(`⚠️ Only ${productStock} items available!`);
+                    return false;
+                }
+                existingItem.quantity += selectedQty;
+            } else {
+                cart.push({ id: productId, name: productName, price: productPrice, quantity: selectedQty, image: productImage });
+            }
+            
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            showToast(`✅ ${selectedQty} x ${productName} added to cart!`);
+            return true;
+        }
+
+        function getProductId() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('id');
+        }
+
+        let currentProduct = null;
+        let selectedQuantity = 1;
+
+        function updateQuantity(change) {
+            let newQty = selectedQuantity + change;
+            if (newQty >= 1 && newQty <= (currentProduct?.quantity || 10)) {
+                selectedQuantity = newQty;
+                document.getElementById('selectedQty').innerText = selectedQuantity;
+            }
+        }
+
+        function loadProductDetail() {
+            const productId = getProductId();
+            const products = getProducts();
+            const product = products.find(p => p.id == productId);
+            
+            if (!product) {
+                document.getElementById('productDetailContainer').innerHTML = '<div class="text-center py-20 text-red-500">Product not found! <a href="products.html" class="text-blue-600">Go back</a></div>';
+                return;
+            }
+            
+            currentProduct = product;
+            selectedQuantity = 1;
+            const isOutOfStock = product.quantity === 0;
+            const stockText = isOutOfStock ? 'Out of Stock' : (product.quantity <= 5 ? `Only ${product.quantity} left!` : 'In Stock');
+            const stockColor = isOutOfStock ? 'text-red-600' : (product.quantity <= 5 ? 'text-orange-600' : 'text-green-600');
+            
+            document.getElementById('productDetailContainer').innerHTML = `
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div class="flex flex-col md:flex-row">
+                        <div class="md:w-1/2 p-6 bg-gray-100">
+                            <img src="${product.image || 'https://via.placeholder.com/400'}" class="w-full rounded-xl shadow-md">
+                        </div>
+                        <div class="md:w-1/2 p-6">
+                            <span class="text-sm text-blue-600 font-semibold">${product.category}</span>
+                            <h1 class="text-2xl font-bold text-gray-800 mt-1">${product.name}</h1>
+                            <div class="flex items-center mt-2"><i class="fas fa-star text-yellow-400"></i><i class="fas fa-star text-yellow-400"></i><i class="fas fa-star text-yellow-400"></i><i class="fas fa-star text-yellow-400"></i><i class="fas fa-star-half-alt text-yellow-400"></i><span class="text-sm text-gray-500 ml-2">(4.5)</span></div>
+                            <p class="text-3xl font-bold text-blue-600 mt-4">₹${product.price.toLocaleString()}</p>
+                            <p class="text-sm mt-2"><span class="font-semibold">Stock:</span> <span class="${stockColor}">${stockText}</span></p>
+                            ${product.weight ? `<p class="text-sm text-gray-600 mt-1">Weight: ${product.weight} kg</p>` : ''}
+                            ${product.width ? `<p class="text-sm text-gray-600">Width: ${product.width} cm</p>` : ''}
+                            <p class="text-gray-600 mt-4">${product.description || 'No description available.'}</p>
+                            
+                            ${!isOutOfStock ? `
+                                <div class="mt-6">
+                                    <label class="font-semibold">Quantity:</label>
+                                    <div class="flex items-center gap-3 mt-2">
+                                        <button onclick="updateQuantity(-1)" class="w-8 h-8 bg-gray-200 rounded-full hover:bg-gray-300">-</button>
+                                        <span id="selectedQty" class="text-xl font-semibold w-8 text-center">1</span>
+                                        <button onclick="updateQuantity(1)" class="w-8 h-8 bg-gray-200 rounded-full hover:bg-gray-300">+</button>
+                                    </div>
+                                </div>
+                                <button onclick="addToCartFromDetail(${product.id}, '${product.name.replace(/'/g, "\\'")}', ${product.price}, ${product.quantity}, '${product.image}')" class="mt-6 w-full bg-blue-600 text-white py-3 rounded-xl font-semibold hover:bg-blue-700 transition">Add to Cart 🛒</button>
+                            ` : `
+                                <button disabled class="mt-6 w-full bg-gray-400 text-white py-3 rounded-xl font-semibold cursor-not-allowed">Out of Stock</button>
+                            `}
+                            <a href="products.html" class="block text-center mt-4 text-blue-600">← Back to Products</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        updateCartCount();
+        loadProductDetail();
+    </script>
+</body>
+</html>

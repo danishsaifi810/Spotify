@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banners - CheckCart Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95); }
+        .banner-card { transition: all 0.3s; }
+        .banner-card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -12px rgba(0,0,0,0.15); }
+        .image-upload-box { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.3s; }
+        .image-upload-box:hover { border-color: #3B82F6; background: #eff6ff; }
+        .animate-pulse-slow { animation: pulseSlow 3s ease-in-out infinite; }
+        @keyframes pulseSlow { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <div class="w-72 gradient-bg text-white shadow-2xl">
+            <div class="p-6 text-center border-b border-white/10">
+                <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg animate-pulse-slow">
+                    <i class="fas fa-store text-3xl text-white"></i>
+                </div>
+                <h2 class="text-2xl font-bold tracking-tight">CheckCart</h2>
+                <p class="text-xs text-white/60 mt-1">Admin Panel v2.0</p>
+            </div>
+            <nav class="mt-6 px-4">
+                <a href="index.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-tachometer-alt w-5 text-lg"></i><span class="ml-3">Dashboard</span></a>
+                <a href="orders.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-shopping-cart w-5 text-lg"></i><span class="ml-3">Orders</span></a>
+                <a href="payments.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-credit-card w-5 text-lg"></i><span class="ml-3">Payments</span></a>
+                <a href="products.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-box w-5 text-lg"></i><span class="ml-3">Products</span></a>
+                <a href="featured.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-star w-5 text-lg"></i><span class="ml-3">Featured</span></a>
+                <a href="banners.html" class="flex items-center py-3 px-4 rounded-xl mb-2 bg-white/20"><i class="fas fa-image w-5 text-lg"></i><span class="ml-3">Banners</span></a>
+                <a href="categories.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-tags w-5 text-lg"></i><span class="ml-3">Categories</span></a>
+                <a href="users.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-users w-5 text-lg"></i><span class="ml-3">Users</span></a>
+                <a href="notifications.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-bell w-5 text-lg"></i><span class="ml-3">Notifications</span></a>
+                <a href="settings.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-cog w-5 text-lg"></i><span class="ml-3">Settings</span></a>
+            </nav>
+            <div class="absolute bottom-0 w-72 p-6 border-t border-white/10">
+                <button onclick="logout()" class="flex items-center w-full py-3 px-4 bg-red-500/20 hover:bg-red-500 rounded-xl"><i class="fas fa-sign-out-alt w-5"></i><span class="ml-3">Logout</span></button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 overflow-x-hidden">
+            <div class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-10">
+                <div class="px-8 py-4 flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Banner Management</h1>
+                        <p class="text-sm text-gray-500 mt-0.5">Manage homepage slider ☁️ Cloud Synced</p>
+                    </div>
+                    <button onclick="openAddModal()" class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-5 py-2 rounded-xl text-sm font-semibold shadow-lg hover:shadow-xl transition">+ Add Banner</button>
+                </div>
+            </div>
+            <div class="p-8">
+                <div class="bg-blue-50 rounded-2xl p-4 mb-6 border border-blue-200">
+                    <div class="flex items-center gap-3"><i class="fas fa-info-circle text-blue-600 text-xl"></i><div><p class="font-semibold text-blue-800">Banner Rules</p><p class="text-sm text-blue-600">1 banner = Static • 2+ banners = Auto slide every 5 seconds</p></div></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="bannersGrid">
+                    <div class="col-span-full text-center py-10 text-gray-500">Loading banners...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Banner Modal -->
+    <div id="bannerModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg m-4 p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold" id="modalTitle">Add Banner</h2>
+                <button onclick="closeModal()" class="text-gray-400 text-2xl hover:text-gray-600">&times;</button>
+            </div>
+            <form id="bannerForm">
+                <input type="hidden" id="editId" value="">
+                <div class="mb-3"><label class="block text-gray-700 mb-1">Badge Text</label><input type="text" id="bannerBadge" class="w-full border rounded-xl px-3 py-2" placeholder="Big Summer Sale"></div>
+                <div class="mb-3"><label class="block text-gray-700 mb-1">Heading Line 1 *</label><input type="text" id="bannerLine1" required class="w-full border rounded-xl px-3 py-2" placeholder="Shop Smarter,"></div>
+                <div class="mb-3"><label class="block text-gray-700 mb-1">Heading Line 2 *</label><input type="text" id="bannerLine2" required class="w-full border rounded-xl px-3 py-2" placeholder="Live Better"></div>
+                <div class="mb-3"><label class="block text-gray-700 mb-1">Subtitle</label><textarea id="bannerSubtitle" rows="2" class="w-full border rounded-xl px-3 py-2"></textarea></div>
+                <div class="grid grid-cols-2 gap-3 mb-3">
+                    <div><label class="block text-gray-700 mb-1">Button 1 Text</label><input type="text" id="bannerBtn1Text" class="w-full border rounded-xl px-3 py-2" placeholder="Shop Now"></div>
+                    <div><label class="block text-gray-700 mb-1">Button 1 Link</label><input type="text" id="bannerBtn1Link" class="w-full border rounded-xl px-3 py-2" placeholder="/products.html"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 mb-3">
+                    <div><label class="block text-gray-700 mb-1">Button 2 Text</label><input type="text" id="bannerBtn2Text" class="w-full border rounded-xl px-3 py-2" placeholder="View Offers"></div>
+                    <div><label class="block text-gray-700 mb-1">Button 2 Link</label><input type="text" id="bannerBtn2Link" class="w-full border rounded-xl px-3 py-2" placeholder="/products.html"></div>
+                </div>
+                <div class="mb-3"><label class="block text-gray-700 mb-1">Background Color</label><select id="bannerColor" class="w-full border rounded-xl px-3 py-2"><option value="from-blue-600 to-purple-600">Blue to Purple</option><option value="from-red-500 to-orange-500">Red to Orange</option><option value="from-green-500 to-teal-500">Green to Teal</option><option value="from-pink-500 to-rose-500">Pink to Rose</option></select></div>
+                <div class="mb-3">
+                    <label class="block text-gray-700 mb-1">Background Image</label>
+                    <div class="image-upload-box" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"></i>
+                        <p class="text-gray-500" id="uploadText">Click to upload image</p>
+                        <img id="bannerPreview" src="" class="w-32 h-24 object-cover rounded-lg hidden mx-auto mt-2">
+                        <input type="file" id="imageUpload" accept="image/*" class="hidden" onchange="handleImage(event)">
+                    </div>
+                    <input type="hidden" id="bannerImage">
+                </div>
+                <div class="mb-3"><label class="flex items-center"><input type="checkbox" id="bannerActive" class="mr-2" checked> Active</label></div>
+                <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-2 rounded-xl font-semibold">Save Banner</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const db = window.supabase.createClient('https://prwniltnnnentdknnctk.supabase.co', 'sb_publishable_BrTgkESqRVH09KN6EZ5peA_QpV4jWQO');
+        console.log('✅ Supabase ready');
+
+        let allBanners = [];
+        let editId = null;
+
+        function checkAdmin() { if(localStorage.getItem('adminLoggedIn')!=='true') location.href='login.html'; }
+        function logout() { localStorage.removeItem('adminLoggedIn'); location.href='login.html'; }
+        function genId() { return Math.floor(100000 + Math.random() * 900000); }
+
+        async function loadBanners() {
+            const { data, error } = await db.from('banners').select('*').order('created_at', { ascending: false });
+            if (!error && data) { allBanners = data; localStorage.setItem('banners', JSON.stringify(data)); }
+            else { allBanners = JSON.parse(localStorage.getItem('banners') || '[]'); }
+            return allBanners;
+        }
+
+        async function saveBanner(b) {
+    const { error } = await db.from('banners').upsert({
+        id: b.id, badge: b.badge, line1: b.line1, line2: b.line2,
+        subtitle: b.subtitle, 
+        btn1_text: b.btn1Text, btn1_link: b.btn1Link,
+        btn2_text: b.btn2Text, btn2_link: b.btn2Link, 
+        color: b.color, image: b.image || null, active: b.active,
+        created_at: b.created_at || new Date().toISOString()
+    });
+    if (error) { alert('❌ ' + error.message); return false; }
+    localStorage.setItem('banners', JSON.stringify(allBanners));
+    return true;
+}
+
+        async function deleteBanner(id) {
+            const { error } = await db.from('banners').delete().eq('id', id);
+            if (error) { alert('❌ ' + error.message); return false; }
+            localStorage.setItem('banners', JSON.stringify(allBanners));
+            return true;
+        }
+
+        function renderBanners() {
+            const grid = document.getElementById('bannersGrid');
+            if (allBanners.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">No banners. Click "+ Add Banner"</div>';
+                return;
+            }
+            grid.innerHTML = allBanners.map((b, i) => {
+                const btn1 = b.btn1_text || b.btn1Text || 'Shop Now';
+                const btn2 = b.btn2_text || b.btn2Text || 'View Offers';
+                return `
+                <div class="banner-card bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div class="h-32 bg-gradient-to-r ${b.color || 'from-blue-600 to-purple-600'} flex items-center justify-center relative">
+                        ${b.image ? `<img src="${b.image}" class="w-full h-full object-cover">` : `<i class="fas fa-image text-4xl text-white/50"></i>`}
+                        ${b.active ? '<span class="absolute top-2 right-2 bg-green-500 text-white text-xs px-2 py-1 rounded-full">Active</span>' : '<span class="absolute top-2 right-2 bg-gray-500 text-white text-xs px-2 py-1 rounded-full">Inactive</span>'}
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-gray-800">${b.line1 || ''} ${b.line2 || ''}</h3>
+                        <p class="text-sm text-gray-500">${b.badge || 'No badge'}</p>
+                        <p class="text-xs text-gray-400">${btn1} | ${btn2}</p>
+                        <div class="flex gap-2 mt-3">
+                            <button onclick="editBanner(${i})" class="flex-1 bg-yellow-500 text-white py-2 rounded-xl text-sm hover:bg-yellow-600">✏️ Edit</button>
+                            <button onclick="removeBanner(${i})" class="flex-1 bg-red-500 text-white py-2 rounded-xl text-sm hover:bg-red-600">🗑️ Delete</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function handleImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('bannerImage').value = e.target.result;
+                    const preview = document.getElementById('bannerPreview');
+                    preview.src = e.target.result;
+                    preview.classList.remove('hidden');
+                    document.getElementById('uploadText').classList.add('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        document.getElementById('uploadArea').addEventListener('click', () => document.getElementById('imageUpload').click());
+
+        function openAddModal() {
+            editId = null;
+            document.getElementById('editId').value = '';
+            document.getElementById('bannerForm').reset();
+            document.getElementById('bannerActive').checked = true;
+            document.getElementById('bannerImage').value = '';
+            document.getElementById('bannerPreview').classList.add('hidden');
+            document.getElementById('uploadText').classList.remove('hidden');
+            document.getElementById('modalTitle').innerText = 'Add Banner';
+            document.getElementById('bannerModal').style.display = 'flex';
+        }
+
+        function closeModal() { document.getElementById('bannerModal').style.display = 'none'; }
+
+        function editBanner(i) {
+            const b = allBanners[i];
+            editId = b.id;
+            document.getElementById('editId').value = b.id;
+            document.getElementById('bannerBadge').value = b.badge || '';
+            document.getElementById('bannerLine1').value = b.line1 || '';
+            document.getElementById('bannerLine2').value = b.line2 || '';
+            document.getElementById('bannerSubtitle').value = b.subtitle || '';
+            document.getElementById('bannerBtn1Text').value = b.btn1_text || b.btn1Text || 'Shop Now';
+            document.getElementById('bannerBtn1Link').value = b.btn1Link || '/products.html';
+            document.getElementById('bannerBtn2Text').value = b.btn2_text || b.btn2Text || 'View Offers';
+            document.getElementById('bannerBtn2Link').value = b.btn2_link || b.btn2Link || '/products.html';
+            document.getElementById('bannerColor').value = b.color || 'from-blue-600 to-purple-600';
+            document.getElementById('bannerActive').checked = b.active !== false;
+            document.getElementById('bannerImage').value = b.image || '';
+            if (b.image) {
+                document.getElementById('bannerPreview').src = b.image;
+                document.getElementById('bannerPreview').classList.remove('hidden');
+                document.getElementById('uploadText').classList.add('hidden');
+            } else {
+                document.getElementById('bannerPreview').classList.add('hidden');
+                document.getElementById('uploadText').classList.remove('hidden');
+            }
+            document.getElementById('modalTitle').innerText = 'Edit Banner';
+            document.getElementById('bannerModal').style.display = 'flex';
+        }
+
+        async function removeBanner(i) {
+            if (!confirm('Delete this banner?')) return;
+            const b = allBanners[i];
+            const ok = await deleteBanner(b.id);
+            if (ok) { allBanners.splice(i, 1); renderBanners(); alert('✅ Deleted!'); }
+        }
+
+        document.getElementById('bannerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const banner = {
+                id: editId || genId(),
+                badge: document.getElementById('bannerBadge').value,
+                line1: document.getElementById('bannerLine1').value,
+                line2: document.getElementById('bannerLine2').value,
+                subtitle: document.getElementById('bannerSubtitle').value,
+                btn1Text: document.getElementById('bannerBtn1Text').value,
+                btn1Link: document.getElementById('bannerBtn1Link').value,
+                btn2Text: document.getElementById('bannerBtn2Text').value,
+                btn2Link: document.getElementById('bannerBtn2Link').value,
+                color: document.getElementById('bannerColor').value,
+                image: document.getElementById('bannerImage').value || null,
+                active: document.getElementById('bannerActive').checked,
+                created_at: new Date().toISOString()
+            };
+
+            if (editId) { 
+                const idx = allBanners.findIndex(b => b.id == editId); 
+                if (idx >= 0) allBanners[idx] = banner; 
+            } else { 
+                allBanners.push(banner); 
+            }
+
+            const ok = await saveBanner(banner);
+            if (ok) { closeModal(); renderBanners(); alert(editId ? '✅ Updated!' : '✅ Added!'); }
+        });
+
+        async function init() {
+            checkAdmin();
+            allBanners = await loadBanners();
+            if (allBanners.length === 0) {
+                allBanners = [
+                    { id: 5001, badge: "Big Summer Sale", line1: "Shop Smarter,", line2: "Live Better", subtitle: "Get up to 70% off!", btn1Text: "Shop Now", btn1Link: "/products.html", btn2Text: "View Offers", btn2Link: "/products.html", color: "from-blue-600 to-purple-600", image: null, active: true }
+                ];
+                for (let b of allBanners) await saveBanner(b);
+            }
+            renderBanners();
+        }
+
+        init();
+    </script>
+</body>
+</html>

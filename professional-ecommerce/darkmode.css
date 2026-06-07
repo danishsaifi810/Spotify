@@ -1,0 +1,55 @@
+/* Dark Mode Styles */
+body.dark-mode {
+    background: linear-gradient(135deg, #0f0f1a, #1a1a2e) !important;
+    color: #e0e0e0 !important;
+}
+body.dark-mode .bg-white,
+body.dark-mode .bg-gray-50,
+body.dark-mode .bg-gray-100,
+body.dark-mode .bg-white\/80 {
+    background-color: #1e1e2e !important;
+}
+body.dark-mode .text-gray-800,
+body.dark-mode .text-gray-700,
+body.dark-mode .text-gray-900 {
+    color: #f0f0f0 !important;
+}
+body.dark-mode .text-gray-500,
+body.dark-mode .text-gray-400,
+body.dark-mode .text-gray-600 {
+    color: #a0a0a0 !important;
+}
+body.dark-mode .border,
+body.dark-mode .border-gray-200,
+body.dark-mode .border-gray-300 {
+    border-color: #2a2a3e !important;
+}
+body.dark-mode .shadow-md,
+body.dark-mode .shadow-lg {
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3) !important;
+}
+body.dark-mode .category-card,
+body.dark-mode .product-card,
+body.dark-mode .bg-white.rounded-xl,
+body.dark-mode .bg-white.rounded-2xl {
+    background-color: #252540 !important;
+}
+body.dark-mode nav.bg-white {
+    background-color: #1a1a2e !important;
+}
+body.dark-mode .gradient-bg {
+    background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95) !important;
+}
+body.dark-mode footer {
+    background: linear-gradient(135deg, #0a0a15, #1a1a2e) !important;
+}
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+    background-color: #1e1e2e !important;
+    border-color: #3a3a5a !important;
+    color: #e0e0e0 !important;
+}
+body.dark-mode .toast {
+    background-color: #2a2a3e !important;
+}

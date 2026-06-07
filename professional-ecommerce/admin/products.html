@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - CheckCart Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95); }
+        .product-card { transition: all 0.3s; cursor: pointer; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -12px rgba(0,0,0,0.15); }
+        .image-preview { position: relative; display: inline-block; margin: 5px; }
+        .image-preview img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; border: 2px solid #ddd; }
+        .image-preview .remove-btn { position: absolute; top: -8px; right: -8px; background: red; color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 12px; cursor: pointer; }
+        .upload-area { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.3s; }
+        .upload-area:hover { border-color: #3B82F6; background: #eff6ff; }
+        .animate-pulse-slow { animation: pulseSlow 3s ease-in-out infinite; }
+        @keyframes pulseSlow { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <div class="w-72 gradient-bg text-white shadow-2xl">
+            <div class="p-6 text-center border-b border-white/10">
+                <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg animate-pulse-slow">
+                    <i class="fas fa-store text-3xl text-white"></i>
+                </div>
+                <h2 class="text-2xl font-bold tracking-tight">CheckCart</h2>
+                <p class="text-xs text-white/60 mt-1">Admin Panel v2.0</p>
+            </div>
+            <nav class="mt-6 px-4">
+                <a href="index.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10 transition-all duration-200">
+                    <i class="fas fa-tachometer-alt w-5 text-lg"></i>
+                    <span class="ml-3 font-medium">Dashboard</span>
+                </a>
+                <a href="orders.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10 transition-all duration-200">
+                    <i class="fas fa-shopping-cart w-5 text-lg"></i>
+                    <span class="ml-3 font-medium">Orders</span>
+                </a>
+                <a href="payments.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10 transition-all duration-200">
+                    <i class="fas fa-credit-card w-5 text-lg"></i>
+                    <span class="ml-3 font-medium">Payments</span>
+                </a>
+                <a href="products.html" class="flex items-center py-3 px-4 rounded-xl mb-2 bg-white/20 transition-all duration-200">
+                    <i class="fas fa-box w-5 text-lg"></i>
+                    <span class="ml-3 font-medium">Products</span>
+                </a>
+                <a href="featured.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10 transition-all duration-200">
+                    <i class="fas fa-star w-5 text-lg"></i>
+                    <span class="ml-3 font-medium">Featured</span>
+                </a>
+                <a href="banners.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10 transition-all duration-200">
+                    <i class="fas fa-image w-5 text-lg"></i>
+                    <span class="ml-3 font-medium">Banners</span>
+                </a>
+                <a href="categories.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10 transition-all duration-200">
+                    <i class="fas fa-tags w-5 text-lg"></i>
+                    <span class="ml-3 font-medium">Categories</span>
+                </a>
+                <a href="users.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10 transition-all duration-200">
+                    <i class="fas fa-users w-5 text-lg"></i>
+                    <span class="ml-3 font-medium">Users</span>
+                </a>
+                <a href="notifications.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10 transition-all duration-200">
+                    <i class="fas fa-bell w-5 text-lg"></i>
+                    <span class="ml-3 font-medium">Notifications</span>
+                </a>
+                <a href="settings.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10 transition-all duration-200">
+                    <i class="fas fa-cog w-5 text-lg"></i>
+                    <span class="ml-3 font-medium">Settings</span>
+                </a>
+            </nav>
+            <div class="absolute bottom-0 w-72 p-6 border-t border-white/10">
+                <button onclick="logout()" class="flex items-center w-full py-3 px-4 bg-red-500/20 hover:bg-red-500 rounded-xl transition-all duration-200">
+                    <i class="fas fa-sign-out-alt w-5"></i>
+                    <span class="ml-3 font-medium">Logout</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1">
+            <div class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-10">
+                <div class="px-8 py-4 flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Product Management</h1>
+                        <p class="text-sm text-gray-500 mt-0.5">Manage your store products ☁️ Synced with Cloud</p>
+                    </div>
+                    <button onclick="openAddModal()" class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-5 py-2 rounded-xl text-sm font-semibold shadow-lg hover:shadow-xl transition">+ Add Product</button>
+                </div>
+            </div>
+            <div class="p-8">
+                <!-- Sync Status -->
+                <div id="syncStatus" class="mb-4 text-sm flex items-center gap-2">
+                    <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                    <span class="text-gray-500">Synced with Cloud</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="productsGrid">
+                    <div class="col-span-full text-center py-10 text-gray-500">
+                        <i class="fas fa-spinner fa-spin text-3xl mb-3"></i>
+                        <p>Loading products from cloud...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Modal (Same as before) -->
+    <div id="productModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl m-4 p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold" id="modalTitle">Add Product</h2>
+                <button onclick="closeModal()" class="text-gray-400 text-2xl hover:text-gray-600">&times;</button>
+            </div>
+            <form id="productForm">
+                <input type="hidden" id="editIndex" value="-1">
+                <input type="hidden" id="productId" value="">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-gray-700 mb-1">Product Name *</label>
+                        <input type="text" id="productName" required class="w-full border rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-1">Category *</label>
+                        <select id="productCategory" required class="w-full border rounded-xl px-3 py-2">
+                            <option value="">Select Category</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Fashion">Fashion</option>
+                            <option value="Footwear">Footwear</option>
+                            <option value="Home">Home</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-1">Price (₹) *</label>
+                        <input type="number" id="productPrice" required class="w-full border rounded-xl px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-1">Stock Quantity *</label>
+                        <input type="number" id="productQuantity" required class="w-full border rounded-xl px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-1">Weight (kg)</label>
+                        <input type="text" id="productWeight" placeholder="Optional" class="w-full border rounded-xl px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-1">Width (cm)</label>
+                        <input type="text" id="productWidth" placeholder="Optional" class="w-full border rounded-xl px-3 py-2">
+                    </div>
+                </div>
+                
+                <!-- Image Upload -->
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Product Images (Max 5)</label>
+                    <div id="imagesPreview" class="flex flex-wrap gap-2 mb-3"></div>
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"></i>
+                        <p class="text-gray-500">Click to upload images from gallery (Max 5)</p>
+                        <input type="file" id="imageUpload" accept="image/*" multiple class="hidden" onchange="handleMultipleImages(event)">
+                    </div>
+                    <input type="hidden" id="productImages" value="[]">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-1">Description</label>
+                    <textarea id="productDesc" rows="3" class="w-full border rounded-xl px-3 py-2"></textarea>
+                </div>
+                
+                <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-2 rounded-xl font-semibold">
+                    <i class="fas fa-cloud-upload-alt mr-2"></i> Save to Cloud
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ============ SUPABASE CONFIG ============
+        const SUPABASE_URL = 'https://prwniltnnnentdknnctk.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_BrTgkESqRVH09KN6EZ5peA_QpV4jWQO';
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        console.log('✅ Supabase connected');
+
+        let currentEditIndex = null;
+        let uploadedImages = [];
+        let allProducts = [];
+
+        // ============ AUTH ============
+        function checkAdmin() {
+            if (localStorage.getItem('adminLoggedIn') !== 'true') {
+                window.location.href = 'login.html';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('adminLoggedIn');
+            window.location.href = 'login.html';
+        }
+
+        // ============ SUPABASE DATA FUNCTIONS ============
+        async function getProducts() {
+            console.log('📦 Loading products from Supabase...');
+            try {
+                const { data, error } = await sb
+                    .from('products')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+                
+                if (error) {
+                    console.error('❌ Load error:', error.message);
+                    // Fallback to localStorage
+                    return JSON.parse(localStorage.getItem('products') || '[]');
+                }
+                
+                if (data && data.length > 0) {
+                    allProducts = data;
+                    localStorage.setItem('products', JSON.stringify(data));
+                    console.log(`✅ ${data.length} products loaded from cloud`);
+                    updateSyncStatus(true);
+                    return data;
+                } else {
+                    // Cloud empty, check localStorage
+                    const local = JSON.parse(localStorage.getItem('products') || '[]');
+                    if (local.length > 0) {
+                        // Upload local to cloud
+                        console.log('📤 Uploading local products to cloud...');
+                        await saveProductsToCloud(local);
+                    }
+                    updateSyncStatus(true);
+                    return local;
+                }
+            } catch (err) {
+                console.error('❌ Error:', err);
+                updateSyncStatus(false);
+                return JSON.parse(localStorage.getItem('products') || '[]');
+            }
+        }
+
+        async function saveProductsToCloud(products) {
+            console.log('☁️ Saving to Supabase...');
+            for (let product of products) {
+                const { error } = await sb
+                    .from('products')
+                    .upsert({
+                        id: product.id,
+                        name: product.name,
+                        category: product.category,
+                        price: parseInt(product.price),
+                        quantity: parseInt(product.quantity) || 0,
+                        weight: product.weight || null,
+                        width: product.width || null,
+                        images: product.images || [],
+                        image: product.image || (product.images?.[0]) || null,
+                        description: product.description || null,
+                        created_at: product.created_at || new Date().toISOString()
+                    });
+                if (error) {
+                    console.error('❌ Save error for', product.name, ':', error.message);
+                }
+            }
+            localStorage.setItem('products', JSON.stringify(products));
+            window.dispatchEvent(new StorageEvent('storage', { key: 'products', newValue: JSON.stringify(products) }));
+            console.log('✅ Products saved to cloud');
+            updateSyncStatus(true);
+        }
+
+        async function deleteProductFromCloud(productId) {
+            console.log('🗑️ Deleting from Supabase...');
+            const { error } = await sb
+                .from('products')
+                .delete()
+                .eq('id', productId);
+            
+            if (error) {
+                console.error('❌ Delete error:', error.message);
+                return false;
+            }
+            console.log('✅ Product deleted from cloud');
+            return true;
+        }
+
+        function updateSyncStatus(ok) {
+            const status = document.getElementById('syncStatus');
+            if (!status) return;
+            if (ok) {
+                status.innerHTML = '<span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span><span class="text-gray-500">☁️ Synced with Cloud</span>';
+            } else {
+                status.innerHTML = '<span class="w-2 h-2 bg-red-500 rounded-full"></span><span class="text-red-500">⚠️ Offline - Using Local Data</span>';
+            }
+        }
+
+        // ============ IMAGE UPLOAD ============
+        function handleMultipleImages(event) {
+            const files = Array.from(event.target.files);
+            const maxImages = 5;
+            const remaining = maxImages - uploadedImages.length;
+            
+            if (files.length > remaining) {
+                alert(`You can only upload ${remaining} more images (Max ${maxImages})`);
+                return;
+            }
+            
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedImages.push(e.target.result);
+                    renderImagePreviews();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderImagePreviews() {
+            const container = document.getElementById('imagesPreview');
+            container.innerHTML = uploadedImages.map((img, idx) => `
+                <div class="image-preview">
+                    <img src="${img}">
+                    <button type="button" class="remove-btn" onclick="removeImage(${idx})">×</button>
+                </div>
+            `).join('');
+            document.getElementById('productImages').value = JSON.stringify(uploadedImages);
+        }
+
+        function removeImage(index) {
+            uploadedImages.splice(index, 1);
+            renderImagePreviews();
+        }
+
+        document.getElementById('uploadArea').addEventListener('click', () => document.getElementById('imageUpload').click());
+
+        // ============ RENDER ============
+        function renderProducts() {
+            const products = allProducts;
+            const container = document.getElementById('productsGrid');
+            
+            if (products.length === 0) {
+                container.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">No products. Click "Add Product" to start.</div>';
+                return;
+            }
+            
+            container.innerHTML = products.map((p, i) => {
+                const img = (p.images && p.images[0]) || p.image || 'https://via.placeholder.com/300';
+                return `
+                <div class="product-card bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <img src="${img}" class="w-full h-48 object-cover" onerror="this.src='https://via.placeholder.com/300'">
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg">${p.name}</h3>
+                        <p class="text-sm text-gray-500">${p.category}</p>
+                        <p class="text-blue-600 font-bold text-xl mt-1">₹${parseInt(p.price).toLocaleString()}</p>
+                        <p class="text-sm mt-1">Stock: ${p.quantity || 0}</p>
+                        ${p.images && p.images.length > 1 ? `<p class="text-xs text-gray-400 mt-1">📸 ${p.images.length} images</p>` : ''}
+                        <div class="flex gap-2 mt-3">
+                            <button onclick="editProduct(${i})" class="flex-1 bg-yellow-500 text-white py-2 rounded-xl text-sm hover:bg-yellow-600">✏️ Edit</button>
+                            <button onclick="deleteProduct(${i})" class="flex-1 bg-red-500 text-white py-2 rounded-xl text-sm hover:bg-red-600">🗑️ Delete</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // ============ MODAL ============
+        function openAddModal() {
+            currentEditIndex = null;
+            uploadedImages = [];
+            document.getElementById('editIndex').value = '-1';
+            document.getElementById('productId').value = '';
+            document.getElementById('productForm').reset();
+            document.getElementById('productImages').value = '[]';
+            document.getElementById('modalTitle').innerText = 'Add Product';
+            renderImagePreviews();
+            document.getElementById('productModal').classList.remove('hidden');
+            document.getElementById('productModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('productModal').classList.add('hidden');
+            document.getElementById('productModal').style.display = 'none';
+        }
+
+        function editProduct(index) {
+            const p = allProducts[index];
+            currentEditIndex = index;
+            uploadedImages = p.images ? [...p.images] : (p.image ? [p.image] : []);
+            
+            document.getElementById('editIndex').value = index;
+            document.getElementById('productId').value = p.id;
+            document.getElementById('productName').value = p.name;
+            document.getElementById('productCategory').value = p.category;
+            document.getElementById('productPrice').value = p.price;
+            document.getElementById('productQuantity').value = p.quantity || 0;
+            document.getElementById('productWeight').value = p.weight || '';
+            document.getElementById('productWidth').value = p.width || '';
+            document.getElementById('productDesc').value = p.description || '';
+            document.getElementById('productImages').value = JSON.stringify(uploadedImages);
+            document.getElementById('modalTitle').innerText = 'Edit Product';
+            renderImagePreviews();
+            document.getElementById('productModal').classList.remove('hidden');
+            document.getElementById('productModal').style.display = 'flex';
+        }
+
+        async function deleteProduct(index) {
+            if (!confirm('Delete this product permanently?')) return;
+            
+            const product = allProducts[index];
+            
+            // Cloud se delete
+            await deleteProductFromCloud(product.id);
+            
+            // Local se delete
+            allProducts.splice(index, 1);
+            await saveProductsToCloud(allProducts);
+            renderProducts();
+            alert('✅ Product deleted!');
+        }
+
+        // ============ FORM SUBMIT ============
+        document.getElementById('productForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const images = uploadedImages.filter(img => img !== null);
+            const productId = document.getElementById('productId').value 
+                ? parseInt(document.getElementById('productId').value) 
+                : Date.now();
+            
+            const newProduct = {
+                id: productId,
+                name: document.getElementById('productName').value,
+                category: document.getElementById('productCategory').value,
+                price: parseInt(document.getElementById('productPrice').value),
+                quantity: parseInt(document.getElementById('productQuantity').value),
+                weight: document.getElementById('productWeight').value || null,
+                width: document.getElementById('productWidth').value || null,
+                images: images.length > 0 ? images : ['https://via.placeholder.com/300'],
+                image: images.length > 0 ? images[0] : 'https://via.placeholder.com/300',
+                description: document.getElementById('productDesc').value,
+                created_at: new Date().toISOString()
+            };
+            
+            if (currentEditIndex !== null && currentEditIndex !== -1) {
+                allProducts[currentEditIndex] = newProduct;
+                alert('✅ Product updated!');
+            } else {
+                allProducts.push(newProduct);
+                alert('✅ Product added!');
+            }
+            
+            // Save to cloud
+            await saveProductsToCloud(allProducts);
+            closeModal();
+            renderProducts();
+        });
+
+        // ============ INIT ============
+        async function init() {
+            checkAdmin();
+            allProducts = await getProducts();
+            renderProducts();
+        }
+
+        // Start
+        init();
+    </script>
+</body>
+</html>

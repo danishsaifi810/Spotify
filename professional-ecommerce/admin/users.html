@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users - CheckCart Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        * { font-family: 'Inter', sans-serif; }
+        
+        /* Sidebar Fixed - Scroll Nahi Hoga */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 288px;
+            background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95);
+            color: white;
+            overflow-y: auto;
+            z-index: 50;
+        }
+        
+        /* Main Content - Scroll Hoga */
+        .main-content {
+            margin-left: 288px;
+            overflow-y: auto;
+            height: 100vh;
+            flex: 1;
+        }
+        
+        /* Hide sidebar scrollbar */
+        .sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .sidebar::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1);
+        }
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.3);
+            border-radius: 4px;
+        }
+        
+        .gradient-bg { background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95); }
+        .user-card { transition: all 0.3s; }
+        .user-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px -8px rgba(0,0,0,0.1); }
+        .animate-pulse-slow { animation: pulseSlow 3s ease-in-out infinite; }
+        @keyframes pulseSlow { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #3B82F6, #8B5CF6); border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar - Fixed -->
+        <div class="sidebar">
+            <div class="p-6 text-center border-b border-white/10">
+                <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg animate-pulse-slow">
+                    <i class="fas fa-store text-3xl text-white"></i>
+                </div>
+                <h2 class="text-2xl font-bold tracking-tight">CheckCart</h2>
+                <p class="text-xs text-white/60 mt-1">Admin Panel v2.0</p>
+            </div>
+            <nav class="mt-6 px-4">
+                <a href="index.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-tachometer-alt w-5"></i><span class="ml-3">Dashboard</span></a>
+                <a href="orders.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-shopping-cart w-5"></i><span class="ml-3">Orders</span></a>
+                <a href="payments.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-credit-card w-5"></i><span class="ml-3">Payments</span></a>
+                <a href="products.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-box w-5"></i><span class="ml-3">Products</span></a>
+                <a href="featured.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-star w-5"></i><span class="ml-3">Featured</span></a>
+                <a href="banners.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-image w-5"></i><span class="ml-3">Banners</span></a>
+                <a href="categories.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-tags w-5"></i><span class="ml-3">Categories</span></a>
+                <a href="users.html" class="flex items-center py-3 px-4 rounded-xl mb-2 bg-white/20"><i class="fas fa-users w-5"></i><span class="ml-3">Users</span></a>
+                <a href="notifications.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-bell w-5"></i><span class="ml-3">Notifications</span></a>
+                <a href="settings.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-cog w-5"></i><span class="ml-3">Settings</span></a>
+            </nav>
+            <div class="absolute bottom-0 w-72 p-6 border-t border-white/10">
+                <button onclick="logout()" class="flex items-center w-full py-3 px-4 bg-red-500/20 hover:bg-red-500 rounded-xl"><i class="fas fa-sign-out-alt w-5"></i><span class="ml-3">Logout</span></button>
+            </div>
+        </div>
+
+        <!-- Main Content - Scroll Hoga -->
+        <div class="main-content">
+            <div class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-10">
+                <div class="px-8 py-4">
+                    <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">User Management</h1>
+                    <p class="text-sm text-gray-500 mt-0.5">Manage registered customers</p>
+                </div>
+            </div>
+            <div class="p-8">
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-white rounded-2xl shadow-lg p-4"><p class="text-gray-500 text-sm">Total Users</p><p class="text-2xl font-bold" id="totalUsers">0</p></div>
+                    <div class="bg-white rounded-2xl shadow-lg p-4"><p class="text-gray-500 text-sm">Total Orders</p><p class="text-2xl font-bold" id="totalOrders">0</p></div>
+                    <div class="bg-white rounded-2xl shadow-lg p-4"><p class="text-gray-500 text-sm">Total Spent</p><p class="text-2xl font-bold text-green-600" id="totalSpent">₹0</p></div>
+                    <div class="bg-white rounded-2xl shadow-lg p-4"><p class="text-gray-500 text-sm">Avg Order</p><p class="text-2xl font-bold text-blue-600" id="avgOrder">₹0</p></div>
+                </div>
+
+                <!-- Search -->
+                <div class="bg-white rounded-2xl shadow-lg p-4 mb-6">
+                    <div class="relative"><i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i><input type="text" id="searchUser" placeholder="Search by name or email..." class="w-full border rounded-xl pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></div>
+                </div>
+
+                <!-- Users Table -->
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr><th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">User</th><th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Contact</th><th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Orders</th><th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Total Spent</th><th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Joined</th><th class="py-3 px-4 text-center text-sm font-semibold text-gray-600">Action</th></tr></thead>
+                            <tbody id="usersList"><tr><td colspan="6" class="text-center py-8 text-gray-500">Loading users...<\/td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Detail Modal -->
+    <div id="userModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-4xl m-4">
+            <div class="p-6 border-b flex justify-between items-center">
+                <div class="flex items-center gap-4"><div class="w-16 h-16 gradient-bg rounded-full flex items-center justify-center"><i class="fas fa-user text-white text-2xl"></i></div><div><h2 class="text-2xl font-bold" id="modalUserName"></h2><p id="modalUserEmail" class="text-gray-500"></p></div></div>
+                <button onclick="closeUserModal()" class="text-gray-400 text-2xl hover:text-gray-600">&times;</button>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-3 gap-4 mb-6">
+                    <div class="bg-gray-50 rounded-xl p-3 text-center"><p class="text-2xl font-bold text-blue-600" id="userOrderCount">0</p><p class="text-sm text-gray-500">Total Orders</p></div>
+                    <div class="bg-gray-50 rounded-xl p-3 text-center"><p class="text-2xl font-bold text-green-600" id="userTotalSpent">₹0</p><p class="text-sm text-gray-500">Total Spent</p></div>
+                    <div class="bg-gray-50 rounded-xl p-3 text-center"><p class="text-2xl font-bold text-purple-600" id="userAvgOrder">₹0</p><p class="text-sm text-gray-500">Avg Order</p></div>
+                </div>
+                <h3 class="font-bold text-gray-800 mb-3">Order History</h3>
+                <div id="userOrdersList" class="space-y-3 max-h-96 overflow-y-auto"></div>
+            </div>
+            <div class="p-4 border-t bg-gray-50 flex justify-end"><button onclick="closeUserModal()" class="bg-gray-500 text-white px-4 py-2 rounded-xl">Close</button></div>
+        </div>
+    </div>
+
+    <script>
+        let currentUserEmail = null;
+
+        function checkAdmin() { if(localStorage.getItem('adminLoggedIn')!=='true') location.href='login.html'; }
+        function logout() { localStorage.removeItem('adminLoggedIn'); location.href='login.html'; }
+        function getUsers() { return JSON.parse(localStorage.getItem('users')||'[]'); }
+        function getOrders() { return JSON.parse(localStorage.getItem('orders')||'[]'); }
+        function getUserOrders(e) { return getOrders().filter(o=>o.email===e); }
+        function getUserDeliveredOrders(e) { return getUserOrders(e).filter(o=>o.status==='Delivered'); }
+        function getUserTotalSpent(e) { return getUserDeliveredOrders(e).reduce((s,o)=>s+o.total,0); }
+        function getUserAvgOrder(e) { const d=getUserDeliveredOrders(e); return d.length?getUserTotalSpent(e)/d.length:0; }
+        function getUserTotalOrdersCount(e) { return getUserOrders(e).length; }
+        function formatDate(d) { const date=new Date(d); return date.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); }
+        function getStatusClass(s){ switch(s){ case'Pending':return'bg-yellow-100 text-yellow-700'; case'Confirmed':return'bg-blue-100 text-blue-700'; case'Shipped':return'bg-purple-100 text-purple-700'; case'Delivered':return'bg-green-100 text-green-700'; case'Cancelled':return'bg-red-100 text-red-700'; default:return'bg-gray-100 text-gray-700'; } }
+        
+        function updateGlobalStats(){ const u=getUsers(); const o=getOrders(); const d=o.filter(o=>o.status==='Delivered'); const ts=d.reduce((s,o)=>s+o.total,0); const avg=d.length?ts/d.length:0; document.getElementById('totalUsers').innerText=u.length+1; document.getElementById('totalOrders').innerText=o.length; document.getElementById('totalSpent').innerText=`₹${ts.toLocaleString()}`; document.getElementById('avgOrder').innerText=`₹${Math.round(avg).toLocaleString()}`; }
+        
+        function renderUsers(s=''){ let u=getUsers(); if(s) u=u.filter(u=>u.fullName.toLowerCase().includes(s)||u.email.toLowerCase().includes(s)); const tbody=document.getElementById('usersList'); if(u.length===0){ tbody.innerHTML='<tr><td colspan="6" class="text-center py-8 text-gray-500">No users found<\/td><\/tr>'; return; }
+        tbody.innerHTML=u.map(user=>{ const totalSpent=getUserTotalSpent(user.email); const orderCount=getUserTotalOrdersCount(user.email); return `<tr class="border-b hover:bg-gray-50 cursor-pointer user-card" onclick="showUserDetails('${user.email}','${user.fullName}')"><td class="py-3 px-4"><div class="flex items-center gap-3"><div class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center text-white text-sm font-bold">${user.fullName.charAt(0).toUpperCase()}</div><div><p class="font-semibold text-gray-800">${user.fullName}</p><p class="text-xs text-gray-500">${user.email}</p></div></div><\/td><td class="py-3 px-4 text-sm">${user.phone||'N/A'}<\/td><td class="py-3 px-4"><span class="bg-blue-100 text-blue-700 px-2 py-1 rounded-full text-xs font-semibold">${orderCount} orders<\/span><\/td><td class="py-3 px-4"><span class="font-semibold text-green-600">₹${totalSpent.toLocaleString()}<\/span><\/td><td class="py-3 px-4 text-sm text-gray-500">${user.createdAt?formatDate(user.createdAt):'N/A'}<\/td><td class="py-3 px-4 text-center"><button onclick="event.stopPropagation(); deleteUser('${user.email}')" class="bg-red-500 text-white px-3 py-1 rounded-lg text-sm hover:bg-red-600"><i class="fas fa-trash"></i> Delete<\/button><\/td><\/tr>`; }).join(''); }
+        
+        function showUserDetails(e,n){ currentUserEmail=e; const orders=getUserOrders(e); const totalSpent=getUserTotalSpent(e); const avgOrder=getUserAvgOrder(e); const orderCount=orders.length; document.getElementById('modalUserName').innerText=n; document.getElementById('modalUserEmail').innerText=e; document.getElementById('userOrderCount').innerText=orderCount; document.getElementById('userTotalSpent').innerText=`₹${totalSpent.toLocaleString()}`; document.getElementById('userAvgOrder').innerText=`₹${Math.round(avgOrder).toLocaleString()}`; const container=document.getElementById('userOrdersList'); if(orders.length===0){ container.innerHTML='<div class="text-center py-8 text-gray-500">No orders yet</div>'; }else{ container.innerHTML=orders.map(order=>`<div class="border rounded-xl p-4 hover:shadow-md transition"><div class="flex justify-between items-center mb-2"><p class="font-semibold text-gray-800">${order.id}</p><span class="px-2 py-1 rounded-full text-xs font-semibold ${getStatusClass(order.status)}">${order.status}</span></div><p class="text-sm text-gray-500">📅 Date: ${formatDate(order.date)}</p><p class="text-sm text-gray-500">💰 Amount: <span class="font-semibold text-green-600">₹${order.total.toLocaleString()}</span></p><p class="text-sm text-gray-500">📦 Items: ${order.items.length} products</p><p class="text-sm text-gray-500">💳 Payment: ${order.paymentMethod}</p><div class="mt-2 pt-2 border-t text-sm"><p class="text-gray-600">📍 Delivery: ${order.address}, ${order.city} - ${order.pincode}</p></div></div>`).join(''); } document.getElementById('userModal').style.display='flex'; }
+        
+        function closeUserModal(){ document.getElementById('userModal').style.display='none'; }
+        function deleteUser(e){ if(confirm('Delete user permanently?')){ let u=getUsers(); u=u.filter(u=>u.email!==e); localStorage.setItem('users',JSON.stringify(u)); renderUsers(); updateGlobalStats(); alert('User deleted'); } }
+        
+        document.getElementById('searchUser').addEventListener('input',(e)=>renderUsers(e.target.value.toLowerCase()));
+        window.addEventListener('storage',(e)=>{ if(e.key==='users'||e.key==='orders'){ renderUsers(); updateGlobalStats(); } });
+        
+        checkAdmin(); renderUsers(); updateGlobalStats();
+    </script>
+</body>
+</html>

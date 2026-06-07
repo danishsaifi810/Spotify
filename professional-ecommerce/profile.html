@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>My Profile - DA-MART</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="darkmode.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        * { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95); }
+        .gradient-text { background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 25px 40px -12px rgba(0,0,0,0.25); }
+        .toast { position: fixed; bottom: 80px; right: 20px; background: #10B981; color: white; padding: 12px 24px; border-radius: 12px; z-index: 1000; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .toast-error { background: #ef4444; }
+        .avatar-img { width: 100px; height: 100px; object-fit: cover; border-radius: 50%; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100">
+
+    <!-- Navbar -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="index.html" class="flex items-center space-x-2">
+                <div class="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center shadow-md">
+                    <i class="fas fa-store text-white text-xl"></i>
+                </div>
+                <span class="text-2xl font-bold gradient-text">DA-MART</span>
+            </a>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="index.html" class="text-gray-700 hover:text-blue-600 font-medium">Home</a>
+                <a href="products.html" class="text-gray-700 hover:text-blue-600 font-medium">Shop</a>
+                <a href="about.html" class="text-gray-700 hover:text-blue-600 font-medium">About</a>
+                <a href="contact.html" class="text-gray-700 hover:text-blue-600 font-medium">Contact</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="darkModeToggle" class="relative w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition">
+                    <i class="fas fa-moon text-gray-700 text-lg"></i>
+                </button>
+                <div class="relative">
+                    <button id="notificationBell" class="relative w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition">
+                        <i class="fas fa-bell text-gray-700 text-lg"></i>
+                        <span id="notificationDot" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
+                    </button>
+                    <div id="notificationDropdown" class="absolute right-0 mt-3 w-80 bg-white rounded-2xl shadow-xl hidden z-50 border overflow-hidden">
+                        <div class="p-3 border-b gradient-bg"><div class="flex justify-between items-center"><h3 class="font-bold text-white">Notifications</h3><button onclick="clearAllNotifications()" class="text-xs text-white/80 hover:underline">Clear all</button></div></div>
+                        <div id="notificationList" class="max-h-96 overflow-y-auto divide-y"><div class="p-4 text-center text-gray-500">No notifications</div></div>
+                    </div>
+                </div>
+                <a href="cart.html" class="relative">
+                    <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition">
+                        <i class="fas fa-shopping-cart text-gray-700 text-lg"></i>
+                    </div>
+                    <span id="cartCount" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center shadow-md">0</span>
+                </a>
+                <div id="userSection" class="relative">
+                    <div id="notLoggedIn" class="flex items-center space-x-3">
+                        <a href="login.html" class="gradient-bg text-white px-5 py-2 rounded-full text-sm font-semibold shadow-md hover:shadow-lg transition">Login</a>
+                        <a href="signup.html" class="border border-blue-600 text-blue-600 px-5 py-2 rounded-full text-sm font-semibold hover:bg-blue-50 transition">Signup</a>
+                    </div>
+                    <div id="loggedIn" class="hidden">
+                        <button id="userMenuBtn" class="flex items-center space-x-2">
+                            <div class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center">
+                                <i class="fas fa-user text-white text-sm"></i>
+                            </div>
+                            <span id="userNameDisplay" class="font-semibold text-sm"></span>
+                            <i class="fas fa-chevron-down text-xs text-gray-500"></i>
+                        </button>
+                        <div id="userDropdown" class="absolute right-0 mt-3 w-56 bg-white rounded-2xl shadow-xl hidden z-50 border overflow-hidden">
+                            <div class="p-4 border-b gradient-bg"><p class="font-semibold text-white" id="dropdownUserName"></p><p class="text-xs text-white/80" id="dropdownUserEmail"></p></div>
+                            <a href="profile.html" class="flex items-center px-4 py-3 hover:bg-gray-50 text-sm"><i class="fas fa-user w-5 text-gray-500"></i><span class="ml-3">My Profile</span></a>
+                            <a href="my-orders.html" class="flex items-center px-4 py-3 hover:bg-gray-50 text-sm"><i class="fas fa-box w-5 text-gray-500"></i><span class="ml-3">My Orders</span></a>
+                            <a href="wishlist.html" class="flex items-center px-4 py-3 hover:bg-gray-50 text-sm"><i class="fas fa-heart w-5 text-red-500"></i><span class="ml-3">Wishlist</span></a>
+                            <div class="border-t"></div>
+                            <a href="#" id="logoutBtn" class="flex items-center px-4 py-3 text-red-600 hover:bg-red-50 text-sm"><i class="fas fa-sign-out-alt w-5"></i><span class="ml-3">Logout</span></a>
+                        </div>
+                    </div>
+                </div>
+                <button id="mobileMenuBtn" class="md:hidden w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center"><i class="fas fa-bars text-gray-700"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-12">
+        <h1 class="text-3xl font-bold mb-8">My Profile 👤</h1>
+
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- Sidebar -->
+            <div class="lg:w-1/3">
+                <div class="bg-white rounded-2xl shadow-lg p-6 text-center card-hover">
+                    <div class="relative inline-block">
+                        <!-- Profile Image -->
+                        <div class="w-24 h-24 mx-auto rounded-full overflow-hidden border-4 border-white shadow-lg bg-gray-100 flex items-center justify-center" id="avatarContainer">
+                            <img id="profileImage" src="" class="avatar-img hidden" alt="Profile">
+                            <i id="defaultAvatar" class="fas fa-user text-gray-400 text-5xl"></i>
+                        </div>
+                        <button id="uploadPhotoBtn" class="absolute bottom-0 right-0 bg-blue-600 text-white rounded-full p-2 text-xs shadow-md hover:bg-blue-700 transition">
+                            <i class="fas fa-camera"></i>
+                        </button>
+                        <input type="file" id="photoUpload" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)">
+                    </div>
+                    <h3 class="text-xl font-semibold mt-4" id="profileName">Loading...</h3>
+                    <p class="text-gray-500 text-sm" id="profileEmail">Loading...</p>
+                    <p class="text-xs text-gray-400 mt-2" id="memberSince"></p>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-4 mt-6">
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center p-3 bg-blue-50 rounded-xl cursor-pointer" onclick="document.getElementById('personalInfo').scrollIntoView({behavior: 'smooth'})">
+                            <span><i class="fas fa-user mr-3 text-blue-600"></i> Personal Information</span>
+                            <i class="fas fa-chevron-right text-gray-400 text-sm"></i>
+                        </div>
+                        <div class="flex justify-between items-center p-3 hover:bg-gray-50 rounded-xl cursor-pointer" onclick="window.location.href='my-orders.html'">
+                            <span><i class="fas fa-box mr-3 text-green-600"></i> My Orders</span>
+                            <i class="fas fa-chevron-right text-gray-400 text-sm"></i>
+                        </div>
+                        <div class="flex justify-between items-center p-3 hover:bg-gray-50 rounded-xl cursor-pointer" onclick="window.location.href='wishlist.html'">
+                            <span><i class="fas fa-heart mr-3 text-red-500"></i> Wishlist</span>
+                            <i class="fas fa-chevron-right text-gray-400 text-sm"></i>
+                        </div>
+                        <div class="flex justify-between items-center p-3 hover:bg-gray-50 rounded-xl cursor-pointer" onclick="document.getElementById('securitySection').scrollIntoView({behavior: 'smooth'})">
+                            <span><i class="fas fa-lock mr-3 text-purple-600"></i> Security</span>
+                            <i class="fas fa-chevron-right text-gray-400 text-sm"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="lg:w-2/3">
+                <!-- Personal Information (No Mobile Number) -->
+                <div id="personalInfo" class="bg-white rounded-2xl shadow-lg p-6 mb-6 card-hover">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold">
+                            <i class="fas fa-user-circle text-blue-600 mr-2"></i> Personal Information
+                        </h2>
+                        <button id="editProfileBtn" class="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                    </div>
+                    
+                    <form id="profileForm">
+                        <div class="grid grid-cols-1 md:grid-cols-1 gap-5">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Full Name</label>
+                                <input type="text" id="fullName" class="w-full border border-gray-300 rounded-xl px-4 py-3 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" disabled>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Email Address</label>
+                                <input type="email" id="email" class="w-full border border-gray-300 rounded-xl px-4 py-3 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" disabled>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-5 hidden" id="profileButtons">
+                            <button type="submit" class="gradient-bg text-white px-6 py-2 rounded-xl font-semibold hover:shadow-lg transition">
+                                <i class="fas fa-save mr-2"></i> Save Changes
+                            </button>
+                            <button type="button" id="cancelEdit" class="ml-3 text-gray-600 px-6 py-2 rounded-xl border hover:bg-gray-50 transition">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Account Stats -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-white rounded-2xl shadow-lg p-4 text-center card-hover">
+                        <i class="fas fa-shopping-bag text-3xl text-blue-600"></i>
+                        <p class="text-2xl font-bold mt-2" id="totalOrders">0</p>
+                        <p class="text-gray-500 text-sm">Total Orders</p>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-lg p-4 text-center card-hover">
+                        <i class="fas fa-heart text-3xl text-red-500"></i>
+                        <p class="text-2xl font-bold mt-2" id="wishlistCount">0</p>
+                        <p class="text-gray-500 text-sm">Wishlist Items</p>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-lg p-4 text-center card-hover">
+                        <i class="fas fa-rupee-sign text-3xl text-green-600"></i>
+                        <p class="text-2xl font-bold mt-2" id="totalSpent">₹0</p>
+                        <p class="text-gray-500 text-sm">Total Spent</p>
+                    </div>
+                </div>
+
+                <!-- Change Password -->
+                <div id="securitySection" class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+                    <h2 class="text-xl font-bold mb-6">
+                        <i class="fas fa-lock text-purple-600 mr-2"></i> Change Password
+                    </h2>
+                    <form id="passwordForm">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Current Password</label>
+                                <input type="password" id="currentPassword" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">New Password</label>
+                                <input type="password" id="newPassword" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <p class="text-xs text-gray-500 mt-1">Minimum 6 characters</p>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Confirm New Password</label>
+                                <input type="password" id="confirmPassword" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                        </div>
+                        <button type="submit" class="mt-6 gradient-bg text-white px-6 py-2 rounded-xl font-semibold hover:shadow-lg transition">
+                            <i class="fas fa-key mr-2"></i> Update Password
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="gradient-bg text-white py-6 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2025 DA-MART. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script>
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.className = 'toast hidden';
+            if (isError) toast.classList.add('toast-error');
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        // ============ PROFILE PHOTO UPLOAD ============
+        function handlePhotoUpload(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const imageData = e.target.result;
+            document.getElementById('profileImage').src = imageData;
+            document.getElementById('profileImage').classList.remove('hidden');
+            document.getElementById('defaultAvatar').classList.add('hidden');
+            localStorage.setItem('userProfilePhoto', imageData);
+            
+            // 🔥 Update navbar photo immediately
+            updateNavbarPhoto(imageData);
+            
+            showToast('✅ Profile photo updated!', false);
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function updateNavbarPhoto(imageData) {
+    const navbarAvatar = document.getElementById('navbarAvatar');
+    const dropdownAvatar = document.getElementById('dropdownAvatar');
+    
+    if (navbarAvatar) {
+        navbarAvatar.src = imageData;
+        navbarAvatar.classList.remove('hidden');
+        const defaultIcon = document.getElementById('navbarDefaultIcon');
+        if (defaultIcon) defaultIcon.classList.add('hidden');
+    }
+    
+    if (dropdownAvatar) {
+        dropdownAvatar.src = imageData;
+        dropdownAvatar.classList.remove('hidden');
+        const dropdownDefault = document.getElementById('dropdownDefaultIcon');
+        if (dropdownDefault) dropdownDefault.classList.add('hidden');
+    }
+}
+
+function loadProfilePhotoToNavbar() {
+    const savedPhoto = localStorage.getItem('userProfilePhoto');
+    const navbarAvatar = document.getElementById('navbarAvatar');
+    const dropdownAvatar = document.getElementById('dropdownAvatar');
+    
+    if (savedPhoto && navbarAvatar) {
+        navbarAvatar.src = savedPhoto;
+        navbarAvatar.classList.remove('hidden');
+        const defaultIcon = document.getElementById('navbarDefaultIcon');
+        if (defaultIcon) defaultIcon.classList.add('hidden');
+        
+        if (dropdownAvatar) {
+            dropdownAvatar.src = savedPhoto;
+            dropdownAvatar.classList.remove('hidden');
+            const dropdownDefault = document.getElementById('dropdownDefaultIcon');
+            if (dropdownDefault) dropdownDefault.classList.add('hidden');
+        }
+    }
+}
+
+        function loadProfilePhoto() {
+            const savedPhoto = localStorage.getItem('userProfilePhoto');
+            if (savedPhoto) {
+                document.getElementById('profileImage').src = savedPhoto;
+                document.getElementById('profileImage').classList.remove('hidden');
+                document.getElementById('defaultAvatar').classList.add('hidden');
+            }
+        }
+
+        document.getElementById('uploadPhotoBtn')?.addEventListener('click', () => {
+            document.getElementById('photoUpload').click();
+        });
+
+        // ============ NAVBAR ============
+        function updateNavbar() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const userName = localStorage.getItem('userName') || 'User';
+            const userEmail = localStorage.getItem('userEmail') || '';
+            document.getElementById('notLoggedIn').classList.toggle('hidden', isLoggedIn);
+            document.getElementById('loggedIn').classList.toggle('hidden', !isLoggedIn);
+            if (isLoggedIn) {
+                document.getElementById('userNameDisplay').innerText = userName.split(' ')[0];
+                document.getElementById('dropdownUserName').innerText = userName;
+                document.getElementById('dropdownUserEmail').innerText = userEmail;
+            }
+        }
+
+        document.getElementById('userMenuBtn')?.addEventListener('click', () => document.getElementById('userDropdown')?.classList.toggle('hidden'));
+        window.addEventListener('click', (e) => {
+            const btn = document.getElementById('userMenuBtn');
+            const dropdown = document.getElementById('userDropdown');
+            if (btn && dropdown && !btn.contains(e.target)) dropdown.classList.add('hidden');
+        });
+
+        document.getElementById('logoutBtn')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('userEmail');
+            localStorage.removeItem('userName');
+            window.location.href = 'index.html';
+        });
+
+        // Dark Mode
+        (function() {
+            if (localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark-mode');
+            const btn = document.getElementById('darkModeToggle');
+            if (btn) {
+                if (document.body.classList.contains('dark-mode')) btn.innerHTML = '<i class="fas fa-sun text-yellow-400 text-lg"></i>';
+                btn.addEventListener('click', function() {
+                    document.body.classList.toggle('dark-mode');
+                    const isDark = document.body.classList.contains('dark-mode');
+                    localStorage.setItem('darkMode', isDark);
+                    this.innerHTML = isDark ? '<i class="fas fa-sun text-yellow-400 text-lg"></i>' : '<i class="fas fa-moon text-gray-700 text-lg"></i>';
+                });
+            }
+        })();
+
+        // ============ CART ============
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const total = cart.reduce((sum, i) => sum + (i.quantity || 1), 0);
+            document.getElementById('cartCount').innerText = total;
+        }
+
+        // ============ NOTIFICATIONS ============
+        function getNotifications() { return JSON.parse(localStorage.getItem('user_notifications') || '[]'); }
+        function updateNotificationBadge() {
+            const notifications = getNotifications();
+            const unread = notifications.filter(n => !n.read).length;
+            const dot = document.getElementById('notificationDot');
+            if (unread > 0) { dot.innerText = unread > 9 ? '9+' : unread; dot.classList.remove('hidden'); } 
+            else { dot.classList.add('hidden'); }
+        }
+        function renderNotificationList() {
+            const notifications = getNotifications();
+            const container = document.getElementById('notificationList');
+            if (notifications.length === 0) { container.innerHTML = '<div class="p-4 text-center text-gray-500">No notifications</div>'; return; }
+            container.innerHTML = notifications.map(notif => `
+                <div class="p-3 hover:bg-gray-50 cursor-pointer transition ${notif.read ? 'opacity-75' : 'bg-blue-50'}" onclick="markAsRead(${notif.id})">
+                    <div class="flex gap-3"><div class="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center"><i class="fas fa-star text-white text-sm"></i></div>
+                    <div class="flex-1"><p class="font-semibold text-gray-800 text-sm">${notif.title}</p><p class="text-xs text-gray-500">${notif.message}</p><p class="text-xs text-gray-400 mt-1">${new Date(notif.timestamp).toLocaleTimeString()}</p></div>
+                    ${!notif.read ? '<div class="w-2 h-2 bg-blue-600 rounded-full mt-2"></div>' : ''}</div></div>
+            `).join('');
+        }
+        function markAsRead(notifId) { let notifications = getNotifications(); notifications = notifications.map(n => n.id === notifId ? { ...n, read: true } : n); localStorage.setItem('user_notifications', JSON.stringify(notifications)); updateNotificationBadge(); renderNotificationList(); }
+        function clearAllNotifications() { if (confirm('Clear all notifications?')) localStorage.setItem('user_notifications', '[]'); updateNotificationBadge(); renderNotificationList(); }
+        document.getElementById('notificationBell')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            document.getElementById('notificationDropdown').classList.toggle('hidden');
+            let notifications = getNotifications();
+            if (notifications.some(n => !n.read)) { notifications = notifications.map(n => ({ ...n, read: true })); localStorage.setItem('user_notifications', JSON.stringify(notifications)); updateNotificationBadge(); renderNotificationList(); }
+        });
+        window.addEventListener('click', (e) => { const bell = document.getElementById('notificationBell'); const dropdown = document.getElementById('notificationDropdown'); if (bell && dropdown && !bell.contains(e.target) && !dropdown.contains(e.target)) dropdown.classList.add('hidden'); });
+
+        // ============ PROFILE DATA ============
+        let currentUser = null;
+
+        function loadProfileData() {
+            const userEmail = localStorage.getItem('userEmail');
+            const userName = localStorage.getItem('userName');
+            
+            if (!userEmail) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            document.getElementById('profileName').innerText = userName || 'User';
+            document.getElementById('profileEmail').innerText = userEmail;
+            document.getElementById('fullName').value = userName || '';
+            document.getElementById('email').value = userEmail;
+            
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            currentUser = users.find(u => u.email === userEmail);
+            
+            if (currentUser && currentUser.createdAt) {
+                const date = new Date(currentUser.createdAt);
+                document.getElementById('memberSince').innerText = `Member since ${date.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}`;
+            }
+            
+            const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+            const userOrders = orders.filter(o => o.email === userEmail);
+            const totalSpent = userOrders.filter(o => o.status === 'Delivered').reduce((sum, o) => sum + o.total, 0);
+            const wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+            
+            document.getElementById('totalOrders').innerText = userOrders.length;
+            document.getElementById('wishlistCount').innerText = wishlist.length;
+            document.getElementById('totalSpent').innerText = `₹${totalSpent.toLocaleString()}`;
+        }
+
+        // Edit profile
+        const editBtn = document.getElementById('editProfileBtn');
+        const profileButtons = document.getElementById('profileButtons');
+        const profileInputs = document.querySelectorAll('#profileForm input');
+        
+        editBtn?.addEventListener('click', function() {
+            profileInputs.forEach(input => {
+                input.disabled = false;
+                input.classList.remove('bg-gray-50');
+                input.classList.add('bg-white');
+            });
+            profileButtons.classList.remove('hidden');
+            editBtn.classList.add('hidden');
+        });
+        
+        document.getElementById('cancelEdit')?.addEventListener('click', function() {
+            profileInputs.forEach(input => {
+                input.disabled = true;
+                input.classList.add('bg-gray-50');
+                input.classList.remove('bg-white');
+            });
+            document.getElementById('fullName').value = localStorage.getItem('userName') || '';
+            document.getElementById('email').value = localStorage.getItem('userEmail') || '';
+            profileButtons.classList.add('hidden');
+            editBtn.classList.remove('hidden');
+        });
+        
+        document.getElementById('profileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const newName = document.getElementById('fullName').value;
+            let users = JSON.parse(localStorage.getItem('users') || '[]');
+            const userIndex = users.findIndex(u => u.email === localStorage.getItem('userEmail'));
+            if (userIndex !== -1) {
+                users[userIndex].fullName = newName;
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+            localStorage.setItem('userName', newName);
+            profileInputs.forEach(input => {
+                input.disabled = true;
+                input.classList.add('bg-gray-50');
+                input.classList.remove('bg-white');
+            });
+            profileButtons.classList.add('hidden');
+            editBtn.classList.remove('hidden');
+            document.getElementById('profileName').innerText = newName;
+            showToast('✅ Profile updated successfully!', false);
+        });
+        
+        document.getElementById('passwordForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const current = document.getElementById('currentPassword').value;
+            const newPwd = document.getElementById('newPassword').value;
+            const confirm = document.getElementById('confirmPassword').value;
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.email === localStorage.getItem('userEmail'));
+            if (!user || user.password !== current) {
+                showToast('❌ Current password is incorrect!', true);
+                return;
+            }
+            if (newPwd.length < 6) {
+                showToast('❌ Password must be at least 6 characters!', true);
+                return;
+            }
+            if (newPwd !== confirm) {
+                showToast('❌ Passwords do not match!', true);
+                return;
+            }
+            const userIndex = users.findIndex(u => u.email === localStorage.getItem('userEmail'));
+            users[userIndex].password = newPwd;
+            localStorage.setItem('users', JSON.stringify(users));
+            document.getElementById('passwordForm').reset();
+            showToast('✅ Password changed successfully!', false);
+        });
+
+        if (localStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.href = 'login.html';
+        }
+
+        updateNavbar();
+        updateCartCount();
+        updateNotificationBadge();
+        renderNotificationList();
+        loadProfileData();
+        loadProfilePhoto();
+    </script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders - CheckCart Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        * { font-family: 'Inter', sans-serif; }
+        .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 288px; background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95); color: white; overflow-y: auto; z-index: 50; }
+        .main-content { margin-left: 288px; overflow-y: auto; height: 100vh; flex: 1; }
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
+        .gradient-bg { background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95); }
+        .card-hover { transition: all 0.3s; }
+        .card-hover:hover { transform: translateY(-3px); box-shadow: 0 20px 25px -12px rgba(0,0,0,0.15); }
+        .status-pending { background: #FEF3C7; color: #D97706; }
+        .status-confirmed { background: #DBEAFE; color: #2563EB; }
+        .status-shipped { background: #E0E7FF; color: #4338CA; }
+        .status-delivered { background: #D1FAE5; color: #059669; }
+        .status-cancelled { background: #FEE2E2; color: #DC2626; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #3B82F6, #8B5CF6); border-radius: 10px; }
+        .animate-pulse-slow { animation: pulseSlow 3s ease-in-out infinite; }
+        @keyframes pulseSlow { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100">
+
+    <div class="flex min-h-screen">
+        <div class="sidebar">
+            <div class="p-6 text-center border-b border-white/10">
+                <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg animate-pulse-slow">
+                    <i class="fas fa-store text-3xl text-white"></i>
+                </div>
+                <h2 class="text-2xl font-bold tracking-tight">CheckCart</h2>
+                <p class="text-xs text-white/60 mt-1">Admin Panel v2.0</p>
+            </div>
+            <nav class="mt-6 px-4">
+                <a href="index.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-tachometer-alt w-5"></i><span class="ml-3">Dashboard</span></a>
+                <a href="orders.html" class="flex items-center py-3 px-4 rounded-xl mb-2 bg-white/20"><i class="fas fa-shopping-cart w-5"></i><span class="ml-3">Orders</span><span id="pendingBadge" class="ml-auto text-xs bg-red-500 px-2 py-0.5 rounded-full hidden">0</span></a>
+                <a href="payments.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-credit-card w-5"></i><span class="ml-3">Payments</span></a>
+                <a href="products.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-box w-5"></i><span class="ml-3">Products</span></a>
+                <a href="featured.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-star w-5"></i><span class="ml-3">Featured</span></a>
+                <a href="banners.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-image w-5"></i><span class="ml-3">Banners</span></a>
+                <a href="categories.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-tags w-5"></i><span class="ml-3">Categories</span></a>
+                <a href="users.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-users w-5"></i><span class="ml-3">Users</span></a>
+                <a href="notifications.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-bell w-5"></i><span class="ml-3">Notifications</span></a>
+                <a href="settings.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-cog w-5"></i><span class="ml-3">Settings</span></a>
+            </nav>
+            <div class="absolute bottom-0 w-72 p-6 border-t border-white/10">
+                <button onclick="logout()" class="flex items-center w-full py-3 px-4 bg-red-500/20 hover:bg-red-500 rounded-xl"><i class="fas fa-sign-out-alt w-5"></i><span class="ml-3">Logout</span></button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-10">
+                <div class="px-8 py-4">
+                    <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Order Management</h1>
+                    <p class="text-sm text-gray-500 mt-0.5">Manage and track all customer orders ☁️ Cloud</p>
+                </div>
+            </div>
+            <div class="p-8">
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+                    <div class="bg-white rounded-2xl shadow-lg p-4 text-center card-hover"><p class="text-2xl font-bold text-gray-800" id="totalOrders">0</p><p class="text-xs text-gray-500">Total Orders</p></div>
+                    <div class="bg-white rounded-2xl shadow-lg p-4 text-center card-hover"><p class="text-2xl font-bold text-yellow-600" id="pendingOrders">0</p><p class="text-xs text-gray-500">Pending</p></div>
+                    <div class="bg-white rounded-2xl shadow-lg p-4 text-center card-hover"><p class="text-2xl font-bold text-blue-600" id="confirmedOrders">0</p><p class="text-xs text-gray-500">Confirmed</p></div>
+                    <div class="bg-white rounded-2xl shadow-lg p-4 text-center card-hover"><p class="text-2xl font-bold text-purple-600" id="shippedOrders">0</p><p class="text-xs text-gray-500">Shipped</p></div>
+                    <div class="bg-white rounded-2xl shadow-lg p-4 text-center card-hover"><p class="text-2xl font-bold text-green-600" id="deliveredOrders">0</p><p class="text-xs text-gray-500">Delivered</p></div>
+                </div>
+                <div class="bg-white rounded-2xl shadow-lg p-4 mb-6">
+                    <div class="flex flex-wrap gap-4">
+                        <input type="text" id="searchOrder" placeholder="Search by Order ID or Customer..." class="flex-1 border rounded-xl px-4 py-2 text-sm">
+                        <select id="statusFilter" class="border rounded-xl px-4 py-2 text-sm">
+                            <option value="all">All Status</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Shipped">Shipped</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                        <button onclick="resetFilters()" class="bg-gray-500 text-white px-4 py-2 rounded-xl text-sm">Reset</button>
+                    </div>
+                </div>
+                <div id="ordersList" class="space-y-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="orderModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-3xl m-4">
+            <div class="p-6 border-b flex justify-between items-center"><h2 class="text-xl font-bold">Order Details</h2><button onclick="closeOrderModal()" class="text-gray-400 text-2xl">&times;</button></div>
+            <div class="p-6" id="orderDetailContent"></div>
+            <div class="p-4 border-t bg-gray-50 flex justify-end gap-3">
+                <button onclick="printBill()" class="bg-purple-600 text-white px-4 py-2 rounded-xl">🖨️ Print Bill</button>
+                <button onclick="closeOrderModal()" class="bg-gray-500 text-white px-4 py-2 rounded-xl">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const db = window.supabase.createClient('https://prwniltnnnentdknnctk.supabase.co', 'sb_publishable_BrTgkESqRVH09KN6EZ5peA_QpV4jWQO');
+        
+        let currentOrderForModal = null;
+        let allOrders = [];
+
+        function checkAdmin() { if(localStorage.getItem('adminLoggedIn')!=='true') location.href='login.html'; }
+        function logout() { localStorage.removeItem('adminLoggedIn'); location.href='login.html'; }
+
+        async function loadOrders() {
+            const { data } = await db.from('orders').select('*').order('order_date', { ascending: false });
+            if (data && data.length > 0) { allOrders = data; localStorage.setItem('orders', JSON.stringify(data)); }
+            else { allOrders = JSON.parse(localStorage.getItem('orders') || '[]'); }
+        }
+
+        async function saveOrder(order) {
+            await db.from('orders').upsert({
+                id: order.id, customer_name: order.name, customer_email: order.email,
+                customer_phone: order.phone||'', address: order.address||'', city: order.city||'',
+                pincode: order.pincode||'', payment_method: order.paymentMethod||'COD',
+                items: order.items||[], total: order.total||0, status: order.status,
+                order_date: order.date || new Date().toISOString()
+            });
+            localStorage.setItem('orders', JSON.stringify(allOrders));
+        }
+
+        async function updateStatus(orderId, newStatus) {
+            // Cloud update
+            await db.from('orders').update({ status: newStatus }).eq('id', orderId);
+            
+            // Local update
+            for(let o of allOrders) { if(o.id === orderId) { o.status = newStatus; break; } }
+            localStorage.setItem('orders', JSON.stringify(allOrders));
+            
+            filterOrders();
+            updateStats();
+        }
+
+        async function initSample() {
+            if (allOrders.length === 0) {
+                allOrders = [
+                    { id: 'ORD-1001', date: new Date().toISOString(), name: 'Rahul Sharma', email: 'rahul@example.com', phone: '9876543210', address: '123 Green Park', city: 'Delhi', pincode: '110001', paymentMethod: 'COD', items: [{ name: 'Wireless Headphones', price: 2499, quantity: 1 }], total: 2499, status: 'Pending' },
+                    { id: 'ORD-1002', date: new Date().toISOString(), name: 'Priya Verma', email: 'priya@example.com', phone: '9876543211', address: '456 Lake View', city: 'Mumbai', pincode: '400001', paymentMethod: 'Card', items: [{ name: 'Running Shoes', price: 2999, quantity: 1 }], total: 2999, status: 'Confirmed' },
+                    { id: 'ORD-1003', date: new Date().toISOString(), name: 'Amit Kumar', email: 'amit@example.com', phone: '9876543212', address: '789 Civil Lines', city: 'Lucknow', pincode: '226001', paymentMethod: 'COD', items: [{ name: 'Mobile Phone', price: 15999, quantity: 1 }], total: 15999, status: 'Shipped' }
+                ];
+                for(let o of allOrders) await saveOrder(o);
+            }
+        }
+
+        function updateStats() {
+            const o = allOrders;
+            document.getElementById('totalOrders').innerText = o.length;
+            document.getElementById('pendingOrders').innerText = o.filter(x => x.status==='Pending').length;
+            document.getElementById('confirmedOrders').innerText = o.filter(x => x.status==='Confirmed').length;
+            document.getElementById('shippedOrders').innerText = o.filter(x => x.status==='Shipped').length;
+            document.getElementById('deliveredOrders').innerText = o.filter(x => x.status==='Delivered').length;
+            let badge = document.getElementById('pendingBadge');
+            let count = o.filter(x => x.status==='Pending').length;
+            if(count>0){badge.innerText=count;badge.classList.remove('hidden');}else{badge.classList.add('hidden');}
+        }
+
+        function getStatusClass(s) {
+            const map = {'Pending':'status-pending','Confirmed':'status-confirmed','Shipped':'status-shipped','Delivered':'status-delivered','Cancelled':'status-cancelled'};
+            return map[s]||'bg-gray-100 text-gray-700';
+        }
+
+        function formatDate(d) { return new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+
+        function filterOrders() {
+            let orders = [...allOrders];
+            const status = document.getElementById('statusFilter').value;
+            const search = document.getElementById('searchOrder').value.toLowerCase();
+            if(status!=='all') orders = orders.filter(o => o.status===status);
+            if(search) orders = orders.filter(o => o.id.toLowerCase().includes(search) || o.name.toLowerCase().includes(search));
+            displayOrders(orders);
+        }
+
+        function displayOrders(orders) {
+            const c = document.getElementById('ordersList');
+            if(orders.length===0){c.innerHTML='<div class="text-center py-10 text-gray-500">No orders found</div>';return;}
+            c.innerHTML = orders.map(order => `
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden card-hover"><div class="p-6">
+                    <div class="flex flex-wrap justify-between items-start mb-4">
+                        <div><p class="text-sm text-gray-500">Order ID</p><p class="font-bold text-lg">${order.id}</p></div>
+                        <div><span class="px-3 py-1 rounded-full text-xs font-semibold ${getStatusClass(order.status)}">${order.status}</span></div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <div><p class="text-xs text-gray-500">Customer</p><p class="font-semibold">${order.name||order.customer_name}</p><p class="text-sm">${order.email||order.customer_email}</p></div>
+                        <div><p class="text-xs text-gray-500">Date</p><p class="font-semibold">${formatDate(order.date||order.order_date)}</p></div>
+                        <div><p class="text-xs text-gray-500">Total</p><p class="font-bold text-xl text-blue-600">₹${(order.total||0).toLocaleString()}</p></div>
+                    </div>
+                    <div class="border-t pt-4 flex flex-wrap gap-3">
+                        <select onchange="updateStatus('${order.id}',this.value)" class="border rounded-lg px-3 py-1 text-sm">
+                            <option ${order.status==='Pending'?'selected':''}>Pending</option>
+                            <option ${order.status==='Confirmed'?'selected':''}>Confirmed</option>
+                            <option ${order.status==='Shipped'?'selected':''}>Shipped</option>
+                            <option ${order.status==='Delivered'?'selected':''}>Delivered</option>
+                            <option ${order.status==='Cancelled'?'selected':''}>Cancelled</option>
+                        </select>
+                        <button onclick="viewOrder('${order.id}')" class="bg-blue-600 text-white px-4 py-1 rounded-lg text-sm">View</button>
+                    </div>
+                </div></div>
+            `).join('');
+        }
+
+        function viewOrder(orderId) {
+            const order = allOrders.find(o => o.id === orderId);
+            if(!order) return;
+            currentOrderForModal = order;
+            let itemsHtml = (order.items||[]).map((item,i) => 
+                `<div class="flex justify-between border-b py-2"><span>${i+1}. ${item.name} x ${item.quantity||1}</span><span>₹${((item.price||0)*(item.quantity||1)).toLocaleString()}</span></div>`
+            ).join('');
+            document.getElementById('orderDetailContent').innerHTML = `
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><p class="text-sm text-gray-500">Order ID</p><p class="font-semibold">${order.id}</p></div>
+                        <div><p class="text-sm text-gray-500">Status</p><span class="px-2 py-1 rounded-full text-xs ${getStatusClass(order.status)}">${order.status}</span></div>
+                        <div><p class="text-sm text-gray-500">Customer</p><p>${order.name||order.customer_name}</p></div>
+                        <div><p class="text-sm text-gray-500">Email</p><p>${order.email||order.customer_email}</p></div>
+                    </div>
+                    <div><p class="text-sm text-gray-500">Items</p><div class="border rounded-lg p-3">${itemsHtml}</div></div>
+                    <div class="text-right border-t pt-3"><p class="font-bold text-lg">Total: ₹${(order.total||0).toLocaleString()}</p></div>
+                </div>`;
+            document.getElementById('orderModal').style.display = 'flex';
+        }
+
+        function closeOrderModal() { document.getElementById('orderModal').style.display = 'none'; currentOrderForModal = null; }
+        function printBill() { if(currentOrderForModal) window.print(); }
+        function resetFilters() { document.getElementById('statusFilter').value='all'; document.getElementById('searchOrder').value=''; filterOrders(); }
+        
+        document.getElementById('statusFilter').addEventListener('change', filterOrders);
+        document.getElementById('searchOrder').addEventListener('input', filterOrders);
+
+        async function init() {
+            checkAdmin();
+            await loadOrders();
+            await initSample();
+            updateStats();
+            filterOrders();
+        }
+        init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Featured - CheckCart Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        * { font-family: 'Inter', sans-serif; }
+        
+        .sidebar {
+            position: fixed; top: 0; left: 0; bottom: 0;
+            width: 288px; background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95);
+            color: white; overflow-y: auto; z-index: 50;
+        }
+        .main-content { margin-left: 288px; overflow-y: auto; height: 100vh; flex: 1; }
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
+        
+        .gradient-bg { background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95); }
+        .featured-item { background: #fef3c7; border-left: 4px solid #f59e0b; }
+        .image-preview { position: relative; display: inline-block; margin: 5px; }
+        .image-preview img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; border: 2px solid #ddd; }
+        .image-preview .remove-btn { position: absolute; top: -8px; right: -8px; background: red; color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 12px; cursor: pointer; }
+        .upload-area { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.3s; }
+        .upload-area:hover { border-color: #3B82F6; background: #eff6ff; }
+        .animate-pulse-slow { animation: pulseSlow 3s ease-in-out infinite; }
+        @keyframes pulseSlow { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #3B82F6, #8B5CF6); border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="p-6 text-center border-b border-white/10">
+                <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg animate-pulse-slow">
+                    <i class="fas fa-store text-3xl text-white"></i>
+                </div>
+                <h2 class="text-2xl font-bold tracking-tight">CheckCart</h2>
+                <p class="text-xs text-white/60 mt-1">Admin Panel v2.0</p>
+            </div>
+            <nav class="mt-6 px-4">
+                <a href="index.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-tachometer-alt w-5"></i><span class="ml-3">Dashboard</span></a>
+                <a href="orders.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-shopping-cart w-5"></i><span class="ml-3">Orders</span></a>
+                <a href="payments.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-credit-card w-5"></i><span class="ml-3">Payments</span></a>
+                <a href="products.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-box w-5"></i><span class="ml-3">Products</span></a>
+                <a href="featured.html" class="flex items-center py-3 px-4 rounded-xl mb-2 bg-white/20"><i class="fas fa-star w-5"></i><span class="ml-3">Featured</span></a>
+                <a href="banners.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-image w-5"></i><span class="ml-3">Banners</span></a>
+                <a href="categories.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-tags w-5"></i><span class="ml-3">Categories</span></a>
+                <a href="users.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-users w-5"></i><span class="ml-3">Users</span></a>
+                <a href="notifications.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-bell w-5"></i><span class="ml-3">Notifications</span></a>
+                <a href="settings.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-cog w-5"></i><span class="ml-3">Settings</span></a>
+            </nav>
+            <div class="absolute bottom-0 w-72 p-6 border-t border-white/10">
+                <button onclick="logout()" class="flex items-center w-full py-3 px-4 bg-red-500/20 hover:bg-red-500 rounded-xl"><i class="fas fa-sign-out-alt w-5"></i><span class="ml-3">Logout</span></button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-10">
+                <div class="px-8 py-4">
+                    <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Featured Products</h1>
+                    <p class="text-sm text-gray-500 mt-0.5">These will appear on homepage (Max 4) ☁️ Cloud Synced</p>
+                </div>
+            </div>
+            <div class="p-8">
+                <div class="bg-blue-50 rounded-2xl p-4 mb-6 border border-blue-200">
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-info-circle text-blue-600 text-xl"></i>
+                        <div>
+                            <p class="font-semibold text-blue-800">How it works</p>
+                            <p class="text-sm text-blue-600">• Add products to featured - they will show on homepage ONLY</p>
+                            <p class="text-sm text-blue-600">• <strong>Maximum 4 products</strong> can be featured</p>
+                            <p class="text-sm text-blue-600">• Data syncs to cloud automatically ☁️</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add New Featured Product Form -->
+                <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+                    <h2 class="text-lg font-bold mb-4">Add New Featured Product</h2>
+                    <form id="addFeaturedForm">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-gray-700 mb-1">Product Name *</label>
+                                <input type="text" id="featuredName" required class="w-full border rounded-xl px-3 py-2">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-1">Category *</label>
+                                <select id="featuredCategory" required class="w-full border rounded-xl px-3 py-2">
+                                    <option value="">Select Category</option>
+                                    <option value="Electronics">Electronics</option>
+                                    <option value="Fashion">Fashion</option>
+                                    <option value="Footwear">Footwear</option>
+                                    <option value="Home">Home</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">Product Images (Max 5)</label>
+                            <div id="imagesPreview" class="flex flex-wrap gap-2 mb-3"></div>
+                            <div class="upload-area" id="uploadArea">
+                                <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"></i>
+                                <p class="text-gray-500">Click to upload images from gallery</p>
+                                <input type="file" id="imageUpload" accept="image/*" multiple class="hidden" onchange="handleMultipleImages(event)">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-1">Description</label>
+                            <textarea id="featuredDesc" rows="3" class="w-full border rounded-xl px-3 py-2"></textarea>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-1">Price (₹) *</label>
+                            <input type="number" id="featuredPrice" required class="w-full border rounded-xl px-3 py-2">
+                        </div>
+                        
+                        <button type="submit" class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-2 rounded-xl font-semibold">
+                            <i class="fas fa-cloud-upload-alt mr-2"></i> Add to Featured
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Featured Products List -->
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div class="px-6 py-4 border-b bg-gray-50 flex justify-between items-center">
+                        <div>
+                            <h2 class="font-bold">Manage Featured Products</h2>
+                            <p class="text-sm text-gray-500">Toggle to add/remove from homepage (Max 4)</p>
+                        </div>
+                        <span id="featuredCount" class="bg-blue-100 text-blue-700 px-2 py-1 rounded-full text-sm">0/4</span>
+                    </div>
+                    <div id="featuredProductsList" class="divide-y">
+                        <div class="p-6 text-center text-gray-500">
+                            <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+                            <p>Loading from cloud...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============ SUPABASE CONFIG ============
+        const SUPABASE_URL = 'https://prwniltnnnentdknnctk.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_BrTgkESqRVH09KN6EZ5peA_QpV4jWQO';
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        console.log('✅ Supabase connected');
+
+        let uploadedImages = [];
+        let allProducts = [];
+
+        // ============ AUTH ============
+        function checkAdmin() {
+            if (localStorage.getItem('adminLoggedIn') !== 'true') {
+                window.location.href = 'login.html';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('adminLoggedIn');
+            window.location.href = 'login.html';
+        }
+
+        // ============ SUPABASE FUNCTIONS ============
+        async function loadProductsFromCloud() {
+            console.log('📦 Loading products from Supabase...');
+            try {
+                const { data, error } = await sb
+                    .from('products')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+                
+                if (error) {
+                    console.error('❌ Load error:', error.message);
+                    return JSON.parse(localStorage.getItem('products') || '[]');
+                }
+                
+                if (data && data.length > 0) {
+                    allProducts = data;
+                    localStorage.setItem('products', JSON.stringify(data));
+                    console.log(`✅ ${data.length} products loaded`);
+                    return data;
+                }
+                return JSON.parse(localStorage.getItem('products') || '[]');
+            } catch (err) {
+                console.error('❌ Error:', err);
+                return JSON.parse(localStorage.getItem('products') || '[]');
+            }
+        }
+
+        async function saveProductToCloud(product) {
+            const { error } = await sb
+                .from('products')
+                .upsert({
+                    id: product.id,
+                    name: product.name,
+                    category: product.category,
+                    price: parseInt(product.price),
+                    quantity: product.quantity || 0,
+                    images: product.images || [],
+                    image: product.image || (product.images?.[0]) || null,
+                    description: product.description || null,
+                    is_featured: product.isFeatured || false,
+                    created_at: product.createdAt || new Date().toISOString()
+                });
+            
+            if (error) {
+                console.error('❌ Save error:', error.message);
+                return false;
+            }
+            return true;
+        }
+
+        function getFeaturedIds() {
+            return allProducts.filter(p => p.is_featured === true).map(p => p.id);
+        }
+
+        function updateFeaturedCount() {
+            const count = allProducts.filter(p => p.is_featured === true).length;
+            const badge = document.getElementById('featuredCount');
+            if (badge) {
+                badge.innerText = `${count}/4`;
+                badge.className = count >= 4 
+                    ? 'bg-red-100 text-red-700 px-2 py-1 rounded-full text-sm'
+                    : 'bg-blue-100 text-blue-700 px-2 py-1 rounded-full text-sm';
+            }
+        }
+
+        // ============ IMAGE UPLOAD ============
+        function handleMultipleImages(event) {
+            const files = Array.from(event.target.files);
+            const remaining = 5 - uploadedImages.length;
+            
+            if (files.length > remaining) {
+                alert(`You can only upload ${remaining} more images (Max 5)`);
+                return;
+            }
+            
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedImages.push(e.target.result);
+                    renderImagePreviews();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderImagePreviews() {
+            const container = document.getElementById('imagesPreview');
+            container.innerHTML = uploadedImages.map((img, idx) => `
+                <div class="image-preview">
+                    <img src="${img}">
+                    <button type="button" class="remove-btn" onclick="removeImage(${idx})">×</button>
+                </div>
+            `).join('');
+        }
+
+        function removeImage(index) {
+            uploadedImages.splice(index, 1);
+            renderImagePreviews();
+        }
+
+        document.getElementById('uploadArea').addEventListener('click', () => document.getElementById('imageUpload').click());
+
+        // ============ ADD FEATURED ============
+        document.getElementById('addFeaturedForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const featuredCount = allProducts.filter(p => p.is_featured === true).length;
+            if (featuredCount >= 4) {
+                alert('⚠️ Maximum 4 products can be featured! Remove some first.');
+                return;
+            }
+            
+            const price = parseInt(document.getElementById('featuredPrice').value);
+            if (isNaN(price) || price <= 0) {
+                alert('Please enter a valid price');
+                return;
+            }
+            
+            const newProduct = {
+                id: Date.now(),
+                name: document.getElementById('featuredName').value,
+                category: document.getElementById('featuredCategory').value,
+                price: price,
+                quantity: 0,
+                images: uploadedImages.length > 0 ? uploadedImages : ['https://via.placeholder.com/300'],
+                image: uploadedImages.length > 0 ? uploadedImages[0] : 'https://via.placeholder.com/300',
+                description: document.getElementById('featuredDesc').value,
+                isFeatured: true,
+                createdAt: new Date().toISOString()
+            };
+            
+            // Save to cloud
+            const saved = await saveProductToCloud(newProduct);
+            if (saved) {
+                allProducts.push(newProduct);
+                localStorage.setItem('products', JSON.stringify(allProducts));
+                window.dispatchEvent(new StorageEvent('storage', { key: 'products', newValue: JSON.stringify(allProducts) }));
+                alert('✅ Featured product added to cloud!');
+            } else {
+                alert('⚠️ Saved locally. Will sync when online.');
+            }
+            
+            this.reset();
+            uploadedImages = [];
+            renderImagePreviews();
+            renderFeaturedList();
+        });
+
+        // ============ TOGGLE FEATURED ============
+        async function toggleFeatured(productId) {
+            const product = allProducts.find(p => p.id === productId);
+            if (!product) return;
+            
+            const featuredCount = allProducts.filter(p => p.is_featured === true).length;
+            
+            if (product.is_featured) {
+                // Remove from featured
+                product.is_featured = false;
+                await saveProductToCloud(product);
+                alert(`❌ "${product.name}" removed from featured`);
+            } else {
+                // Add to featured
+                if (featuredCount >= 4) {
+                    alert('⚠️ Maximum 4 products can be featured! Remove some first.');
+                    return;
+                }
+                product.is_featured = true;
+                await saveProductToCloud(product);
+                alert(`⭐ "${product.name}" added to featured!`);
+            }
+            
+            localStorage.setItem('products', JSON.stringify(allProducts));
+            window.dispatchEvent(new StorageEvent('storage', { key: 'products', newValue: JSON.stringify(allProducts) }));
+            renderFeaturedList();
+        }
+
+        // ============ RENDER ============
+        function renderFeaturedList() {
+            const container = document.getElementById('featuredProductsList');
+            
+            if (allProducts.length === 0) {
+                container.innerHTML = '<div class="p-6 text-center text-gray-500">No products found. Add products first!</div>';
+                updateFeaturedCount();
+                return;
+            }
+            
+            container.innerHTML = allProducts.map(product => {
+                const isFeatured = product.is_featured === true;
+                const img = product.image || (product.images?.[0]) || 'https://via.placeholder.com/50';
+                return `
+                    <div class="p-4 flex justify-between items-center hover:bg-gray-50 ${isFeatured ? 'featured-item' : ''}">
+                        <div class="flex items-center gap-3">
+                            <img src="${img}" class="w-12 h-12 object-cover rounded" onerror="this.src='https://via.placeholder.com/50'">
+                            <div>
+                                <p class="font-semibold">${product.name}</p>
+                                <p class="text-sm text-gray-500">${product.category} | ₹${parseInt(product.price).toLocaleString()}</p>
+                                ${isFeatured ? '<p class="text-xs text-orange-500">⭐ Featured on homepage</p>' : ''}
+                            </div>
+                        </div>
+                        <button onclick="toggleFeatured(${product.id})" 
+                            class="px-3 py-1 rounded-full text-sm transition ${isFeatured 
+                                ? 'bg-red-100 text-red-600 hover:bg-red-200' 
+                                : 'bg-green-100 text-green-600 hover:bg-green-200'}">
+                            ${isFeatured ? '★ Remove' : '☆ Add to Featured'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+            
+            updateFeaturedCount();
+        }
+
+        // ============ INIT ============
+        async function init() {
+            checkAdmin();
+            allProducts = await loadProductsFromCloud();
+            renderFeaturedList();
+            console.log(`⭐ ${allProducts.filter(p => p.is_featured).length} featured products`);
+        }
+
+        // Listen for changes from other tabs
+        window.addEventListener('storage', async (e) => {
+            if (e.key === 'products') {
+                allProducts = await loadProductsFromCloud();
+                renderFeaturedList();
+            }
+        });
+
+        init();
+    </script>
+</body>
+</html>

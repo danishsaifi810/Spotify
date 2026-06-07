@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payments - CheckCart Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        * { font-family: 'Inter', sans-serif; }
+        
+        /* Sidebar Fixed - Scroll Nahi Hoga */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 288px;
+            background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95);
+            color: white;
+            overflow-y: auto;
+            z-index: 50;
+        }
+        
+        /* Main Content - Scroll Hoga */
+        .main-content {
+            margin-left: 288px;
+            overflow-y: auto;
+            height: 100vh;
+            flex: 1;
+        }
+        
+        /* Hide sidebar scrollbar */
+        .sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .sidebar::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1);
+        }
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.3);
+            border-radius: 4px;
+        }
+        
+        .gradient-bg { background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95); }
+        .card-hover { transition: all 0.3s; }
+        .card-hover:hover { transform: translateY(-3px); box-shadow: 0 20px 25px -12px rgba(0,0,0,0.15); }
+        .status-pending { background: #FEF3C7; color: #D97706; }
+        .status-completed { background: #D1FAE5; color: #059669; }
+        .status-failed { background: #FEE2E2; color: #DC2626; }
+        .animate-pulse-slow { animation: pulseSlow 3s ease-in-out infinite; }
+        @keyframes pulseSlow { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #3B82F6, #8B5CF6); border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar - Fixed -->
+        <div class="sidebar">
+            <div class="p-6 text-center border-b border-white/10">
+                <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg animate-pulse-slow">
+                    <i class="fas fa-store text-3xl text-white"></i>
+                </div>
+                <h2 class="text-2xl font-bold tracking-tight">CheckCart</h2>
+                <p class="text-xs text-white/60 mt-1">Admin Panel v2.0</p>
+            </div>
+            <nav class="mt-6 px-4">
+                <a href="index.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-tachometer-alt w-5"></i><span class="ml-3">Dashboard</span></a>
+                <a href="orders.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-shopping-cart w-5"></i><span class="ml-3">Orders</span></a>
+                <a href="payments.html" class="flex items-center py-3 px-4 rounded-xl mb-2 bg-white/20"><i class="fas fa-credit-card w-5"></i><span class="ml-3">Payments</span></a>
+                <a href="products.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-box w-5"></i><span class="ml-3">Products</span></a>
+                <a href="featured.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-star w-5"></i><span class="ml-3">Featured</span></a>
+                <a href="banners.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-image w-5"></i><span class="ml-3">Banners</span></a>
+                <a href="categories.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-tags w-5"></i><span class="ml-3">Categories</span></a>
+                <a href="users.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-users w-5"></i><span class="ml-3">Users</span></a>
+                <a href="notifications.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-bell w-5"></i><span class="ml-3">Notifications</span></a>
+                <a href="settings.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-cog w-5"></i><span class="ml-3">Settings</span></a>
+            </nav>
+            <div class="absolute bottom-0 w-72 p-6 border-t border-white/10">
+                <button onclick="logout()" class="flex items-center w-full py-3 px-4 bg-red-500/20 hover:bg-red-500 rounded-xl"><i class="fas fa-sign-out-alt w-5"></i><span class="ml-3">Logout</span></button>
+            </div>
+        </div>
+
+        <!-- Main Content - Scroll Hoga -->
+        <div class="main-content">
+            <div class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-10">
+                <div class="px-8 py-4">
+                    <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Payment Management</h1>
+                    <p class="text-sm text-gray-500 mt-0.5">Track and manage all customer payments</p>
+                </div>
+            </div>
+
+            <div class="p-8">
+                <!-- Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">
+                    <div class="bg-white rounded-2xl shadow-lg p-4 text-center card-hover"><p class="text-2xl font-bold" id="totalPayments">0</p><p class="text-xs text-gray-500">Total Payments</p></div>
+                    <div class="bg-white rounded-2xl shadow-lg p-4 text-center card-hover"><p class="text-2xl font-bold text-yellow-600" id="pendingPayments">0</p><p class="text-xs text-gray-500">Pending</p></div>
+                    <div class="bg-white rounded-2xl shadow-lg p-4 text-center card-hover"><p class="text-2xl font-bold text-green-600" id="completedPayments">0</p><p class="text-xs text-gray-500">Completed</p></div>
+                    <div class="bg-white rounded-2xl shadow-lg p-4 text-center card-hover"><p class="text-2xl font-bold text-red-600" id="failedPayments">0</p><p class="text-xs text-gray-500">Failed</p></div>
+                    <div class="bg-white rounded-2xl shadow-lg p-4 text-center card-hover"><p class="text-2xl font-bold text-purple-600" id="totalAmount">₹0</p><p class="text-xs text-gray-500">Total Amount</p></div>
+                </div>
+
+                <!-- Search -->
+                <div class="bg-white rounded-2xl shadow-lg p-4 mb-6">
+                    <input type="text" id="searchPayment" placeholder="Search by Order ID..." class="w-full border rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <!-- Payments Table -->
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr><th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Payment ID</th><th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Order ID</th><th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Customer</th><th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Amount</th><th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Method</th><th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Status</th><th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Date</th><th class="py-3 px-4 text-center text-sm font-semibold text-gray-600">Action</th></tr></thead>
+                            <tbody id="paymentsList"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
+            <div class="flex justify-between mb-4">
+                <h2 class="text-xl font-bold">Update Payment</h2>
+                <button onclick="closePaymentModal()" class="text-2xl">&times;</button>
+            </div>
+            <div id="paymentDetailContent"></div>
+            <div class="flex gap-3 mt-4">
+                <button onclick="updateStatus('completed')" class="flex-1 bg-green-600 text-white py-2 rounded-xl">Complete</button>
+                <button onclick="updateStatus('failed')" class="flex-1 bg-red-600 text-white py-2 rounded-xl">Failed</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPaymentId = null;
+
+        function checkAdmin() { if(localStorage.getItem('adminLoggedIn') !== 'true') location.href = 'login.html'; }
+        function logout() { localStorage.removeItem('adminLoggedIn'); location.href = 'login.html'; }
+        
+        function getPayments() { 
+            let p = JSON.parse(localStorage.getItem('payments') || '[]'); 
+            const orders = JSON.parse(localStorage.getItem('orders') || '[]'); 
+            orders.forEach(o => { 
+                if(!p.find(pay => pay.orderId === o.id)) {
+                    p.push({
+                        id: 'PAY-' + Date.now(),
+                        orderId: o.id,
+                        customerName: o.name,
+                        customerEmail: o.email,
+                        amount: o.total,
+                        method: o.paymentMethod || 'COD',
+                        status: o.status === 'Cancelled' ? 'failed' : 'pending',
+                        date: o.date
+                    });
+                }
+            }); 
+            localStorage.setItem('payments', JSON.stringify(p)); 
+            return p; 
+        }
+        
+        function savePayments(p) { 
+            localStorage.setItem('payments', JSON.stringify(p)); 
+            loadPayments(); 
+            updateStats(); 
+        }
+        
+        function updateStats() { 
+            const p = getPayments(); 
+            document.getElementById('totalPayments').innerText = p.length; 
+            document.getElementById('pendingPayments').innerText = p.filter(p => p.status === 'pending').length; 
+            document.getElementById('completedPayments').innerText = p.filter(p => p.status === 'completed').length; 
+            document.getElementById('failedPayments').innerText = p.filter(p => p.status === 'failed').length; 
+            document.getElementById('totalAmount').innerText = `₹${p.reduce((s, p) => s + (p.status === 'completed' ? p.amount : 0), 0).toLocaleString()}`; 
+        }
+        
+        function getStatusClass(s) { 
+            return s === 'pending' ? 'status-pending' : (s === 'completed' ? 'status-completed' : 'status-failed'); 
+        }
+        
+        function formatDate(d) { 
+            const date = new Date(d); 
+            return date.toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'}); 
+        }
+        
+        function loadPayments(s = '') { 
+            let p = getPayments(); 
+            if(s) p = p.filter(pay => pay.orderId.toLowerCase().includes(s)); 
+            const tbody = document.getElementById('paymentsList'); 
+            if(p.length === 0) { 
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center py-8 text-gray-500">No payments found</td></tr>'; 
+                return; 
+            }
+            tbody.innerHTML = p.map(pay => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="py-3 px-4 text-sm font-mono">${pay.id}</td>
+                    <td class="py-3 px-4 text-sm font-semibold text-blue-600">${pay.orderId}</td>
+                    <td class="py-3 px-4"><div><p class="font-medium">${pay.customerName}</p><p class="text-xs text-gray-500">${pay.customerEmail}</p></div></td>
+                    <td class="py-3 px-4 font-semibold text-green-600">₹${pay.amount.toLocaleString()}</td>
+                    <td class="py-3 px-4"><span class="px-2 py-1 rounded-full text-xs bg-gray-100">${pay.method}</span></td>
+                    <td class="py-3 px-4"><span class="px-2 py-1 rounded-full text-xs ${getStatusClass(pay.status)}">${pay.status}</span></td>
+                    <td class="py-3 px-4 text-sm">${formatDate(pay.date)}</td>
+                    <td class="py-3 px-4 text-center"><button onclick="openPaymentModal('${pay.id}')" class="bg-blue-600 text-white px-3 py-1 rounded-lg text-sm hover:bg-blue-700">Update</button></td>
+                </tr>
+            `).join('');
+        }
+        
+        function openPaymentModal(id) { 
+            currentPaymentId = id; 
+            const p = getPayments().find(p => p.id === id); 
+            document.getElementById('paymentDetailContent').innerHTML = `
+                <div class="space-y-2">
+                    <p><strong>Payment ID:</strong> ${p.id}</p>
+                    <p><strong>Order ID:</strong> ${p.orderId}</p>
+                    <p><strong>Customer:</strong> ${p.customerName}</p>
+                    <p><strong>Amount:</strong> ₹${p.amount.toLocaleString()}</p>
+                    <p><strong>Current Status:</strong> <span class="px-2 py-1 rounded-full text-xs ${getStatusClass(p.status)}">${p.status}</span></p>
+                </div>
+            `; 
+            document.getElementById('paymentModal').style.display = 'flex'; 
+        }
+        
+        function closePaymentModal() { 
+            document.getElementById('paymentModal').style.display = 'none'; 
+            currentPaymentId = null; 
+        }
+        
+        function updateStatus(newStatus) { 
+            if(!currentPaymentId) return; 
+            let p = getPayments(); 
+            const idx = p.findIndex(p => p.id === currentPaymentId); 
+            if(idx !== -1) { 
+                p[idx].status = newStatus; 
+                savePayments(p); 
+                alert(`✅ Payment ${newStatus}`); 
+                closePaymentModal(); 
+            } 
+        }
+        
+        document.getElementById('searchPayment').addEventListener('input', e => loadPayments(e.target.value.toLowerCase()));
+        
+        checkAdmin(); 
+        updateStats(); 
+        loadPayments();
+    </script>
+</body>
+</html>

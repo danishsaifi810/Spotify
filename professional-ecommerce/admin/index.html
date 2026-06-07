@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CheckCart Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="firebase-config.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        * { font-family: 'Inter', sans-serif; }
+        
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 288px;
+            background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95);
+            color: white;
+            overflow-y: auto;
+            z-index: 50;
+        }
+        
+        .main-content {
+            margin-left: 288px;
+            overflow-y: auto;
+            height: 100vh;
+            flex: 1;
+        }
+        
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
+        
+        .gradient-bg { background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95); }
+        .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 25px 40px -12px rgba(0,0,0,0.25); }
+        .stat-card { position: relative; overflow: hidden; }
+        .animate-pulse-slow { animation: pulseSlow 3s ease-in-out infinite; }
+        @keyframes pulseSlow { 0%,100%{opacity:1}50%{opacity:0.7} }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #3B82F6, #8B5CF6); border-radius: 10px; }
+        
+        .nav-link.active { background: rgba(255,255,255,0.2); border-left: 3px solid white; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="p-6 text-center border-b border-white/10">
+                <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg animate-pulse-slow">
+                    <i class="fas fa-store text-3xl text-white"></i>
+                </div>
+                <h2 class="text-2xl font-bold tracking-tight">CheckCart</h2>
+                <p class="text-xs text-white/60 mt-1">Admin Panel v2.0</p>
+            </div>
+            <nav class="mt-6 px-4">
+                <a href="index.html" class="nav-link active flex items-center py-3 px-4 rounded-xl mb-2"><i class="fas fa-tachometer-alt w-5"></i><span class="ml-3">Dashboard</span></a>
+                <a href="orders.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-shopping-cart w-5"></i><span class="ml-3">Orders</span><span id="pendingBadge" class="ml-auto text-xs bg-red-500 px-2 py-0.5 rounded-full hidden">0</span></a>
+                <a href="payments.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-credit-card w-5"></i><span class="ml-3">Payments</span></a>
+                <a href="products.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-box w-5"></i><span class="ml-3">Products</span></a>
+                <a href="featured.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-star w-5"></i><span class="ml-3">Featured</span></a>
+                <a href="banners.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-image w-5"></i><span class="ml-3">Banners</span></a>
+                <a href="categories.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-tags w-5"></i><span class="ml-3">Categories</span></a>
+                <a href="users.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-users w-5"></i><span class="ml-3">Users</span></a>
+                <a href="notifications.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-bell w-5"></i><span class="ml-3">Notifications</span></a>
+                <a href="settings.html" class="flex items-center py-3 px-4 rounded-xl mb-2 hover:bg-white/10"><i class="fas fa-cog w-5"></i><span class="ml-3">Settings</span></a>
+            </nav>
+            <div class="absolute bottom-0 w-72 p-6 border-t border-white/10">
+                <button onclick="logout()" class="flex items-center w-full py-3 px-4 bg-red-500/20 hover:bg-red-500 rounded-xl"><i class="fas fa-sign-out-alt w-5"></i><span class="ml-3">Logout</span></button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-10">
+                <div class="px-8 py-4 flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Dashboard</h1>
+                        <p class="text-sm text-gray-500 mt-0.5" id="currentDateTime"></p>
+                    </div>
+                    <div class="flex items-center gap-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center shadow-md">
+                                <i class="fas fa-user text-white text-sm"></i>
+                            </div>
+                            <div class="hidden md:block">
+                                <p class="font-semibold text-gray-800 text-sm">Admin</p>
+                                <p class="text-xs text-gray-500">Administrator</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-8">
+                <!-- Welcome Banner -->
+                <div class="gradient-bg rounded-2xl p-6 mb-8 text-white shadow-xl">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="text-sm opacity-80">Welcome back,</p>
+                            <h2 class="text-2xl font-bold mt-1">Admin! 👋</h2>
+                            <p class="text-sm opacity-80 mt-2">Here's what's happening with your store today.</p>
+                        </div>
+                        <div class="hidden md:block">
+                            <i class="fas fa-chart-line text-6xl opacity-20"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="stat-card bg-white rounded-2xl shadow-lg p-6 card-hover">
+                        <div class="flex justify-between items-start">
+                            <div><p class="text-gray-500 text-sm font-medium">Total Orders</p><p class="text-3xl font-bold text-gray-800 mt-2" id="totalOrders">0</p></div>
+                            <div class="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center"><i class="fas fa-shopping-cart text-blue-600 text-xl"></i></div>
+                        </div>
+                    </div>
+                    <div class="stat-card bg-white rounded-2xl shadow-lg p-6 card-hover">
+                        <div class="flex justify-between items-start">
+                            <div><p class="text-gray-500 text-sm font-medium">Total Revenue</p><p class="text-3xl font-bold text-gray-800 mt-2" id="totalRevenue">₹0</p></div>
+                            <div class="w-12 h-12 bg-green-100 rounded-2xl flex items-center justify-center"><i class="fas fa-rupee-sign text-green-600 text-xl"></i></div>
+                        </div>
+                    </div>
+                    <div class="stat-card bg-white rounded-2xl shadow-lg p-6 card-hover">
+                        <div class="flex justify-between items-start">
+                            <div><p class="text-gray-500 text-sm font-medium">Total Customers</p><p class="text-3xl font-bold text-gray-800 mt-2" id="totalUsers">0</p></div>
+                            <div class="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center"><i class="fas fa-users text-purple-600 text-xl"></i></div>
+                        </div>
+                    </div>
+                    <div class="stat-card bg-white rounded-2xl shadow-lg p-6 card-hover">
+                        <div class="flex justify-between items-start">
+                            <div><p class="text-gray-500 text-sm font-medium">Total Products</p><p class="text-3xl font-bold text-gray-800 mt-2" id="totalProducts">0</p></div>
+                            <div class="w-12 h-12 bg-yellow-100 rounded-2xl flex items-center justify-center"><i class="fas fa-box text-yellow-600 text-xl"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl p-5 text-white shadow-lg"><div class="flex justify-between"><div><p class="text-sm opacity-80">Pending Orders</p><p class="text-3xl font-bold mt-1" id="pendingOrders">0</p></div><i class="fas fa-clock text-4xl opacity-30"></i></div></div>
+                    <div class="bg-gradient-to-r from-green-500 to-teal-500 rounded-2xl p-5 text-white shadow-lg"><div class="flex justify-between"><div><p class="text-sm opacity-80">Delivered Orders</p><p class="text-3xl font-bold mt-1" id="deliveredOrders">0</p></div><i class="fas fa-check-circle text-4xl opacity-30"></i></div></div>
+                    <div class="bg-gradient-to-r from-blue-500 to-indigo-500 rounded-2xl p-5 text-white shadow-lg"><div class="flex justify-between"><div><p class="text-sm opacity-80">Today's Orders</p><p class="text-3xl font-bold mt-1" id="todayOrders">0</p></div><i class="fas fa-calendar-day text-4xl opacity-30"></i></div></div>
+                    <div class="bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl p-5 text-white shadow-lg"><div class="flex justify-between"><div><p class="text-sm opacity-80">Today's Revenue</p><p class="text-3xl font-bold mt-1" id="todayRevenue">₹0</p></div><i class="fas fa-wallet text-4xl opacity-30"></i></div></div>
+                </div>
+
+                <!-- Chart -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <div class="flex justify-between items-center mb-6"><h3 class="text-lg font-bold"><i class="fas fa-chart-line text-blue-600 mr-2"></i> Revenue Overview</h3><select id="chartRange" class="text-sm border rounded-lg px-3 py-1"><option value="7">Last 7 Days</option><option value="30">Last 30 Days</option><option value="90">Last 90 Days</option></select></div>
+                        <canvas id="revenueChart" height="250"></canvas>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-lg font-bold mb-4"><i class="fas fa-trophy text-yellow-500 mr-2"></i> Top Selling Products</h3>
+                        <div id="topProductsList" class="space-y-4 max-h-80 overflow-y-auto"><div class="text-center py-8 text-gray-500">Loading...</div></div>
+                    </div>
+                </div>
+
+                <!-- Recent Orders -->
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div class="px-6 py-4 border-b flex justify-between"><h3 class="text-lg font-bold"><i class="fas fa-clock text-blue-600 mr-2"></i> Recent Orders</h3><a href="orders.html" class="text-blue-600 text-sm hover:underline">View All →</a></div>
+                    <div class="overflow-x-auto"><table class="w-full"><thead class="bg-gray-50"><tr><th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Order ID</th><th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Customer</th><th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Amount</th><th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Status</th><th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Date</th><th class="py-3 px-4 text-center text-sm font-semibold text-gray-600">Action</th></tr></thead><tbody id="recentOrdersTable"><tr><td colspan="6" class="text-center py-8 text-gray-500">No orders found</td></tr></tbody></table></div>
+                </div>
+
+                <!-- Low Stock Alert -->
+                <div id="lowStockAlert" class="mt-8 hidden"><div class="bg-yellow-50 border-l-4 border-yellow-500 rounded-xl p-4"><div class="flex items-center"><i class="fas fa-exclamation-triangle text-yellow-500 text-xl mr-3"></i><div><p class="font-semibold text-yellow-800">Low Stock Alert!</p><p id="lowStockMessage" class="text-sm text-yellow-700"></p></div></div></div></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../firebase-config.js"></script>
+    <script>
+        let revenueChart = null;
+        function checkAdmin() { if(localStorage.getItem('adminLoggedIn') !== 'true') location.href = 'login.html'; }
+        function logout() { localStorage.removeItem('adminLoggedIn'); location.href = 'login.html'; }
+        function getOrders() { return JSON.parse(localStorage.getItem('orders') || '[]'); }
+        function getProducts() { return JSON.parse(localStorage.getItem('products') || '[]'); }
+        function getUsers() { return JSON.parse(localStorage.getItem('users') || '[]'); }
+        function isToday(orderDate) { return new Date(orderDate).toDateString() === new Date().toDateString(); }
+        
+        function updateDateTime() { document.getElementById('currentDateTime').innerHTML = new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+        
+        function getLastDays(days) { let dates = []; for(let i=days-1; i>=0; i--) { let d = new Date(); d.setDate(d.getDate() - i); dates.push(d.toLocaleDateString()); } return dates; }
+        
+        function getDailyRevenue(days) { let orders = getOrders(); let lastDays = getLastDays(days); let revenue = new Array(days).fill(0); orders.forEach(order => { if(order.status === 'Cancelled') return; let idx = lastDays.indexOf(new Date(order.date).toLocaleDateString()); if(idx !== -1) revenue[idx] += order.total; }); return revenue; }
+        
+        function updateChart(days) { let ctx = document.getElementById('revenueChart').getContext('2d'); if(revenueChart) revenueChart.destroy(); revenueChart = new Chart(ctx, { type: 'line', data: { labels: getLastDays(days), datasets: [{ label: 'Revenue (₹)', data: getDailyRevenue(days), borderColor: '#3B82F6', backgroundColor: 'rgba(59,130,246,0.1)', borderWidth: 3, tension: 0.4, fill: true }] }, options: { responsive: true, scales: { y: { beginAtZero: true, ticks: { callback: (val) => '₹' + val.toLocaleString() } } } } }); }
+        
+        function getTopProducts() { let orders = getOrders(); let sales = {}; orders.forEach(order => { if(order.status !== 'Cancelled') order.items.forEach(item => { let name = item.name; sales[name] = (sales[name] || 0) + (item.quantity || 1); }); }); return Object.entries(sales).sort((a,b) => b[1] - a[1]).slice(0,5); }
+        
+        function updateDashboard() {
+            let orders = getOrders(), products = getProducts(), users = getUsers();
+            let totalRevenue = orders.reduce((s,o) => s + (o.status !== 'Cancelled' ? o.total : 0), 0);
+            let pendingOrders = orders.filter(o => o.status === 'Pending').length;
+            let deliveredOrders = orders.filter(o => o.status === 'Delivered').length;
+            let todayOrders = orders.filter(o => isToday(o.date));
+            let todayRevenue = todayOrders.reduce((s,o) => s + (o.status !== 'Cancelled' ? o.total : 0), 0);
+            
+            document.getElementById('totalOrders').innerText = orders.length;
+            document.getElementById('totalRevenue').innerText = '₹' + totalRevenue.toLocaleString();
+            document.getElementById('totalUsers').innerText = users.length + 1;
+            document.getElementById('totalProducts').innerText = products.length;
+            document.getElementById('pendingOrders').innerText = pendingOrders;
+            document.getElementById('deliveredOrders').innerText = deliveredOrders;
+            document.getElementById('todayOrders').innerText = todayOrders.length;
+            document.getElementById('todayRevenue').innerText = '₹' + todayRevenue.toLocaleString();
+            
+            let badge = document.getElementById('pendingBadge');
+            if(pendingOrders > 0) { badge.innerText = pendingOrders; badge.classList.remove('hidden'); } else { badge.classList.add('hidden'); }
+            
+            let topProducts = getTopProducts();
+            let topContainer = document.getElementById('topProductsList');
+            if(topProducts.length === 0) topContainer.innerHTML = '<div class="text-center py-8 text-gray-500">No sales yet</div>';
+            else topContainer.innerHTML = topProducts.map(([name, qty], idx) => `<div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full ${idx===0?'bg-yellow-500':idx===1?'bg-gray-400':idx===2?'bg-orange-500':'bg-blue-500'} flex items-center justify-center text-white text-sm font-bold">${idx+1}</div><div><p class="font-semibold text-gray-800">${name}</p><p class="text-xs text-gray-500">${qty} units sold</p></div></div></div>`).join('');
+            
+            let recentOrders = orders.slice(-5).reverse();
+            let tableBody = document.getElementById('recentOrdersTable');
+            if(recentOrders.length === 0) tableBody.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-gray-500">No orders found</td></tr>';
+            else tableBody.innerHTML = recentOrders.map(order => `<tr class="border-b hover:bg-gray-50"><td class="py-3 px-4 font-mono">${order.id}</td><td class="py-3 px-4"><p class="font-medium">${order.name}</p><p class="text-xs text-gray-500">${order.email}</p></td><td class="py-3 px-4 font-semibold text-green-600">₹${order.total.toLocaleString()}</td><td class="py-3 px-4"><span class="px-2 py-1 rounded-full text-xs font-semibold ${order.status==='Pending'?'bg-yellow-100 text-yellow-700':'bg-green-100 text-green-700'}">${order.status}</span></td><td class="py-3 px-4 text-sm">${new Date(order.date).toLocaleDateString()}</td><td class="py-3 px-4 text-center"><button onclick="alert('View order ${order.id}')" class="text-blue-600 text-sm">View</button></td></tr>`).join('');
+            
+            let lowStock = products.filter(p => p.quantity <= 5 && p.quantity > 0);
+            let outStock = products.filter(p => p.quantity === 0);
+            let alertDiv = document.getElementById('lowStockAlert');
+            if(lowStock.length > 0 || outStock.length > 0) { alertDiv.classList.remove('hidden'); document.getElementById('lowStockMessage').innerText = (lowStock.length? lowStock.length + ' low stock. ' : '') + (outStock.length? outStock.length + ' out of stock.' : ''); }
+            else alertDiv.classList.add('hidden');
+        }
+        
+        document.getElementById('chartRange')?.addEventListener('change', (e) => updateChart(parseInt(e.target.value)));
+        setInterval(updateDateTime, 1000);
+        setInterval(updateDashboard, 30000);
+        checkAdmin();
+        updateDateTime();
+        updateDashboard();
+        updateChart(7);
+    </script>
+</body>
+</html>

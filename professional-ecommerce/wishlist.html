@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>My Wishlist - DA-MART</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="darkmode.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        * { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95); }
+        .gradient-text { background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 25px 40px -12px rgba(0,0,0,0.25); }
+        .toast { position: fixed; bottom: 80px; right: 20px; background: #10B981; color: white; padding: 12px 24px; border-radius: 12px; z-index: 1000; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .toast-error { background: #ef4444; }
+        .wishlist-card { transition: all 0.3s; }
+        .wishlist-card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -12px rgba(0,0,0,0.15); }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100">
+
+    <!-- Navbar -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="index.html" class="flex items-center space-x-2">
+                <div class="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center shadow-md">
+                    <i class="fas fa-store text-white text-xl"></i>
+                </div>
+                <span class="text-2xl font-bold gradient-text">DA-MART</span>
+            </a>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="index.html" class="text-gray-700 hover:text-blue-600 font-medium">Home</a>
+                <a href="products.html" class="text-gray-700 hover:text-blue-600 font-medium">Shop</a>
+                <a href="about.html" class="text-gray-700 hover:text-blue-600 font-medium">About</a>
+                <a href="contact.html" class="text-gray-700 hover:text-blue-600 font-medium">Contact</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="darkModeToggle" class="relative w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition">
+                    <i class="fas fa-moon text-gray-700 text-lg"></i>
+                </button>
+                <div class="relative">
+                    <button id="notificationBell" class="relative w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition">
+                        <i class="fas fa-bell text-gray-700 text-lg"></i>
+                        <span id="notificationDot" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
+                    </button>
+                    <div id="notificationDropdown" class="absolute right-0 mt-3 w-80 bg-white rounded-2xl shadow-xl hidden z-50 border overflow-hidden">
+                        <div class="p-3 border-b gradient-bg"><div class="flex justify-between items-center"><h3 class="font-bold text-white">Notifications</h3><button onclick="clearAllNotifications()" class="text-xs text-white/80 hover:underline">Clear all</button></div></div>
+                        <div id="notificationList" class="max-h-96 overflow-y-auto divide-y"><div class="p-4 text-center text-gray-500">No notifications</div></div>
+                    </div>
+                </div>
+                <a href="cart.html" class="relative">
+                    <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition">
+                        <i class="fas fa-shopping-cart text-gray-700 text-lg"></i>
+                    </div>
+                    <span id="cartCount" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center shadow-md">0</span>
+                </a>
+                <div id="userSection" class="relative">
+                    <div id="notLoggedIn" class="flex items-center space-x-3">
+                        <a href="login.html" class="gradient-bg text-white px-5 py-2 rounded-full text-sm font-semibold shadow-md hover:shadow-lg transition">Login</a>
+                        <a href="signup.html" class="border border-blue-600 text-blue-600 px-5 py-2 rounded-full text-sm font-semibold hover:bg-blue-50 transition">Signup</a>
+                    </div>
+                    <div id="loggedIn" class="hidden">
+                        <button id="userMenuBtn" class="flex items-center space-x-2">
+                            <div class="w-8 h-8 sm:w-9 sm:h-9 relative">
+                                <img id="navbarAvatar" src="" class="w-full h-full rounded-full object-cover hidden">
+                                <div id="navbarDefaultIcon" class="w-full h-full gradient-bg rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user text-white text-xs sm:text-sm"></i>
+                                </div>
+                            </div>
+                            <span id="userNameDisplay" class="font-semibold text-sm hidden sm:inline"></span>
+                            <i class="fas fa-chevron-down text-xs text-gray-500"></i>
+                        </button>
+                        <div id="userDropdown" class="absolute right-0 mt-3 w-56 bg-white rounded-2xl shadow-xl hidden z-50 border overflow-hidden">
+                            <div class="p-4 border-b gradient-bg">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 rounded-full overflow-hidden">
+                                        <img id="dropdownAvatar" src="" class="w-full h-full object-cover hidden">
+                                        <div id="dropdownDefaultIcon" class="w-full h-full bg-white/20 rounded-full flex items-center justify-center">
+                                            <i class="fas fa-user text-white"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-white text-sm" id="dropdownUserName"></p>
+                                        <p class="text-xs text-white/80" id="dropdownUserEmail"></p>
+                                    </div>
+                                </div>
+                            </div>
+                            <a href="profile.html" class="flex items-center px-4 py-3 hover:bg-gray-50 text-sm"><i class="fas fa-user w-5 text-gray-500"></i><span class="ml-3">My Profile</span></a>
+                            <a href="my-orders.html" class="flex items-center px-4 py-3 hover:bg-gray-50 text-sm"><i class="fas fa-box w-5 text-gray-500"></i><span class="ml-3">My Orders</span></a>
+                            <a href="wishlist.html" class="flex items-center px-4 py-3 hover:bg-gray-50 text-sm"><i class="fas fa-heart w-5 text-red-500"></i><span class="ml-3">Wishlist</span></a>
+                            <div class="border-t"></div>
+                            <a href="#" id="logoutBtn" class="flex items-center px-4 py-3 text-red-600 hover:bg-red-50 text-sm"><i class="fas fa-sign-out-alt w-5"></i><span class="ml-3">Logout</span></a>
+                        </div>
+                    </div>
+                </div>
+                <button id="mobileMenuBtn" class="md:hidden w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center"><i class="fas fa-bars text-gray-700"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="fixed inset-0 bg-black/50 z-50 hidden">
+        <div class="absolute right-0 top-0 bottom-0 w-64 bg-white shadow-xl">
+            <div class="p-4 border-b flex justify-between items-center"><span class="font-bold text-lg">DA-MART</span><button id="closeMenuBtn" class="text-gray-500 text-2xl">&times;</button></div>
+            <div class="p-4 space-y-4">
+                <a href="index.html" class="flex items-center space-x-3 py-2 border-b"><i class="fas fa-home w-5 text-gray-500"></i><span>Home</span></a>
+                <a href="products.html" class="flex items-center space-x-3 py-2 border-b"><i class="fas fa-search w-5 text-blue-600"></i><span class="text-blue-600">Shop</span></a>
+                <a href="cart.html" class="flex items-center space-x-3 py-2 border-b"><i class="fas fa-shopping-cart w-5 text-gray-500"></i><span>Cart</span></a>
+                <a href="profile.html" class="flex items-center space-x-3 py-2 border-b"><i class="fas fa-user w-5 text-gray-500"></i><span>Profile</span></a>
+                <a href="my-orders.html" class="flex items-center space-x-3 py-2 border-b"><i class="fas fa-box w-5 text-gray-500"></i><span>My Orders</span></a>
+                <a href="wishlist.html" class="flex items-center space-x-3 py-2 border-b"><i class="fas fa-heart w-5 text-red-500"></i><span class="text-red-500">Wishlist</span></a>
+                <div class="border-t pt-3 mt-2"><a href="login.html" class="gradient-bg text-white block text-center py-2 rounded-full mb-2">Login</a><a href="signup.html" class="border border-blue-600 text-blue-600 block text-center py-2 rounded-full">Signup</a></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-12">
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold">My Wishlist ❤️</h1>
+            <button id="moveAllToCartBtn" class="gradient-bg text-white px-5 py-2 rounded-xl text-sm font-semibold hover:shadow-lg transition flex items-center gap-2">
+                <i class="fas fa-arrow-right"></i> Move All to Cart
+            </button>
+        </div>
+
+        <!-- Wishlist Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" id="wishlistGrid">
+            <div class="text-center py-10 col-span-full text-gray-500">Loading wishlist...</div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyWishlist" class="text-center py-16 hidden">
+            <i class="far fa-heart text-6xl text-gray-300 mb-4"></i>
+            <h3 class="text-xl font-semibold text-gray-600 mb-2">Your Wishlist is Empty</h3>
+            <p class="text-gray-500 mb-6">Save your favorite items here!</p>
+            <a href="products.html" class="gradient-bg text-white px-6 py-3 rounded-xl font-semibold hover:shadow-lg transition inline-flex items-center gap-2">
+                Start Shopping <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <!-- Recommendations -->
+        <div id="recommendations" class="mt-12 hidden">
+            <h2 class="text-2xl font-bold mb-6">You May Also Like</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6" id="recommendationsGrid"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="gradient-bg text-white py-6 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2025 DA-MART. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script>
+        let currentWishlist = [];
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.className = 'toast hidden';
+            if (isError) toast.classList.add('toast-error');
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        // ============ NAVBAR ============
+        function updateNavbar() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const userName = localStorage.getItem('userName') || 'User';
+            const userEmail = localStorage.getItem('userEmail') || '';
+            document.getElementById('notLoggedIn').classList.toggle('hidden', isLoggedIn);
+            document.getElementById('loggedIn').classList.toggle('hidden', !isLoggedIn);
+            if (isLoggedIn) {
+                document.getElementById('userNameDisplay').innerText = userName.split(' ')[0];
+                document.getElementById('dropdownUserName').innerText = userName;
+                document.getElementById('dropdownUserEmail').innerText = userEmail;
+            }
+        }
+
+        function loadProfilePhoto() {
+            const savedPhoto = localStorage.getItem('userProfilePhoto');
+            const navbarAvatar = document.getElementById('navbarAvatar');
+            const navbarDefaultIcon = document.getElementById('navbarDefaultIcon');
+            const dropdownAvatar = document.getElementById('dropdownAvatar');
+            const dropdownDefaultIcon = document.getElementById('dropdownDefaultIcon');
+            
+            if (savedPhoto && navbarAvatar) {
+                navbarAvatar.src = savedPhoto;
+                navbarAvatar.classList.remove('hidden');
+                if (navbarDefaultIcon) navbarDefaultIcon.classList.add('hidden');
+                if (dropdownAvatar) {
+                    dropdownAvatar.src = savedPhoto;
+                    dropdownAvatar.classList.remove('hidden');
+                    if (dropdownDefaultIcon) dropdownDefaultIcon.classList.add('hidden');
+                }
+            }
+        }
+
+        document.getElementById('userMenuBtn')?.addEventListener('click', () => document.getElementById('userDropdown')?.classList.toggle('hidden'));
+        window.addEventListener('click', (e) => {
+            const btn = document.getElementById('userMenuBtn');
+            const dropdown = document.getElementById('userDropdown');
+            if (btn && dropdown && !btn.contains(e.target)) dropdown.classList.add('hidden');
+        });
+
+        document.getElementById('logoutBtn')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('userEmail');
+            localStorage.removeItem('userName');
+            window.location.href = 'index.html';
+        });
+
+        // Dark Mode
+        (function() {
+            if (localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark-mode');
+            const btn = document.getElementById('darkModeToggle');
+            if (btn) {
+                if (document.body.classList.contains('dark-mode')) btn.innerHTML = '<i class="fas fa-sun text-yellow-400 text-lg"></i>';
+                btn.addEventListener('click', function() {
+                    document.body.classList.toggle('dark-mode');
+                    const isDark = document.body.classList.contains('dark-mode');
+                    localStorage.setItem('darkMode', isDark);
+                    this.innerHTML = isDark ? '<i class="fas fa-sun text-yellow-400 text-lg"></i>' : '<i class="fas fa-moon text-gray-700 text-lg"></i>';
+                });
+            }
+        })();
+
+        // ============ CART ============
+        function getCart() { return JSON.parse(localStorage.getItem('cart') || '[]'); }
+        function saveCart(cart) { localStorage.setItem('cart', JSON.stringify(cart)); updateCartCount(); }
+        function updateCartCount() {
+            const cart = getCart();
+            const total = cart.reduce((sum, i) => sum + (i.quantity || 1), 0);
+            document.getElementById('cartCount').innerText = total;
+        }
+
+        function addToCart(product, event) {
+            if (event) event.stopPropagation();
+            let cart = getCart();
+            const existing = cart.find(i => i.id === product.id);
+            if (existing) {
+                existing.quantity++;
+            } else {
+                cart.push({ id: product.id, name: product.name, price: product.price, quantity: 1, image: product.image });
+            }
+            saveCart(cart);
+            showToast(`✅ ${product.name} added to cart!`);
+            return true;
+        }
+
+        // ============ WISHLIST ============
+        function getWishlist() {
+            return JSON.parse(localStorage.getItem('wishlist') || '[]');
+        }
+
+        function saveWishlist(wishlist) {
+            localStorage.setItem('wishlist', JSON.stringify(wishlist));
+            currentWishlist = wishlist;
+            displayWishlist();
+        }
+
+        function addToWishlist(product) {
+            let wishlist = getWishlist();
+            if (wishlist.find(i => i.id === product.id)) {
+                showToast('❌ Already in wishlist!', true);
+                return false;
+            }
+            wishlist.push({ id: product.id, name: product.name, price: product.price, image: product.image, category: product.category });
+            saveWishlist(wishlist);
+            showToast(`❤️ ${product.name} added to wishlist!`);
+            return true;
+        }
+
+        function removeFromWishlist(index) {
+            let wishlist = getWishlist();
+            const removed = wishlist[index];
+            wishlist.splice(index, 1);
+            saveWishlist(wishlist);
+            showToast(`❌ ${removed.name} removed from wishlist`);
+        }
+
+        function moveToCartFromWishlist(index) {
+            let wishlist = getWishlist();
+            const item = wishlist[index];
+            const success = addToCart({ id: item.id, name: item.name, price: item.price, image: item.image }, null);
+            if (success) {
+                wishlist.splice(index, 1);
+                saveWishlist(wishlist);
+            }
+        }
+
+        function moveAllToCart() {
+            let wishlist = getWishlist();
+            if (wishlist.length === 0) {
+                showToast('Wishlist is empty!', true);
+                return;
+            }
+            wishlist.forEach(item => {
+                addToCart({ id: item.id, name: item.name, price: item.price, image: item.image }, null);
+            });
+            saveWishlist([]);
+            showToast(`✅ All ${wishlist.length} items moved to cart!`);
+        }
+
+        function displayWishlist() {
+            const wishlist = getWishlist();
+            const container = document.getElementById('wishlistGrid');
+            const emptyDiv = document.getElementById('emptyWishlist');
+            const recommendationsDiv = document.getElementById('recommendations');
+            
+            if (wishlist.length === 0) {
+                container.innerHTML = '';
+                emptyDiv.classList.remove('hidden');
+                recommendationsDiv.classList.add('hidden');
+                return;
+            }
+            
+            emptyDiv.classList.add('hidden');
+            
+            let html = '';
+            wishlist.forEach((item, index) => {
+                html += `
+                    <div class="wishlist-card bg-white rounded-2xl shadow-lg overflow-hidden">
+                        <div class="relative h-48 bg-gray-100 cursor-pointer" onclick="window.location.href='product-detail.html?id=${item.id}'">
+                            <img src="${item.image || 'https://via.placeholder.com/300'}" class="w-full h-full object-cover">
+                            <button onclick="event.stopPropagation(); removeFromWishlist(${index})" class="absolute top-2 right-2 bg-white rounded-full p-2 text-red-500 shadow-md hover:bg-red-50 transition">
+                                <i class="fas fa-trash text-sm"></i>
+                            </button>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-semibold text-gray-800 cursor-pointer hover:text-blue-600 transition" onclick="window.location.href='product-detail.html?id=${item.id}'">${item.name}</h3>
+                            <p class="text-sm text-gray-500 mt-1">${item.category || 'Product'}</p>
+                            <div class="flex items-center mt-2">
+                                <i class="fas fa-star text-yellow-400 text-xs"></i>
+                                <i class="fas fa-star text-yellow-400 text-xs"></i>
+                                <i class="fas fa-star text-yellow-400 text-xs"></i>
+                                <i class="fas fa-star text-yellow-400 text-xs"></i>
+                                <i class="fas fa-star-half-alt text-yellow-400 text-xs"></i>
+                                <span class="text-xs text-gray-500 ml-1">(4.5)</span>
+                            </div>
+                            <p class="text-blue-600 font-bold text-xl mt-2">₹${item.price.toLocaleString()}</p>
+                            <div class="flex gap-2 mt-3">
+                                <button onclick="moveToCartFromWishlist(${index})" class="flex-1 bg-blue-600 text-white py-2 rounded-xl text-sm hover:bg-blue-700 transition">
+                                    <i class="fas fa-shopping-cart"></i> Move to Cart
+                                </button>
+                                <button onclick="removeFromWishlist(${index})" class="flex-1 bg-red-500 text-white py-2 rounded-xl text-sm hover:bg-red-600 transition">
+                                    <i class="fas fa-trash"></i> Remove
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+            
+            // Show recommendations
+            showRecommendations();
+        }
+
+        function showRecommendations() {
+            const wishlist = getWishlist();
+            if (wishlist.length === 0) return;
+            
+            const allProducts = JSON.parse(localStorage.getItem('products') || '[]');
+            const wishlistIds = wishlist.map(i => i.id);
+            const recommendations = allProducts.filter(p => !wishlistIds.includes(p.id)).slice(0, 4);
+            
+            const recDiv = document.getElementById('recommendations');
+            const recGrid = document.getElementById('recommendationsGrid');
+            
+            if (recommendations.length > 0) {
+                recDiv.classList.remove('hidden');
+                let html = '';
+                recommendations.forEach(rec => {
+                    html += `
+                        <div class="bg-white rounded-2xl shadow-lg overflow-hidden cursor-pointer hover:shadow-xl transition" onclick="window.location.href='product-detail.html?id=${rec.id}'">
+                            <img src="${rec.image || 'https://via.placeholder.com/300'}" class="w-full h-40 object-cover">
+                            <div class="p-3">
+                                <h3 class="font-semibold text-sm">${rec.name}</h3>
+                                <p class="text-blue-600 font-bold mt-1">₹${rec.price.toLocaleString()}</p>
+                                <button onclick="event.stopPropagation(); addToWishlist({id:${rec.id}, name:'${rec.name}', price:${rec.price}, image:'${rec.image}', category:'${rec.category}'})" class="mt-2 w-full bg-gray-100 text-gray-600 py-1.5 rounded-lg text-xs hover:bg-red-50 hover:text-red-500 transition">
+                                    <i class="far fa-heart"></i> Add to Wishlist
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                recGrid.innerHTML = html;
+            } else {
+                recDiv.classList.add('hidden');
+            }
+        }
+
+        // ============ NOTIFICATIONS ============
+        function getNotifications() { return JSON.parse(localStorage.getItem('user_notifications') || '[]'); }
+        function updateNotificationBadge() {
+            const notifications = getNotifications();
+            const unread = notifications.filter(n => !n.read).length;
+            const dot = document.getElementById('notificationDot');
+            if (unread > 0) { dot.innerText = unread > 9 ? '9+' : unread; dot.classList.remove('hidden'); } 
+            else { dot.classList.add('hidden'); }
+        }
+        function renderNotificationList() {
+            const notifications = getNotifications();
+            const container = document.getElementById('notificationList');
+            if (notifications.length === 0) { container.innerHTML = '<div class="p-4 text-center text-gray-500">No notifications</div>'; return; }
+            container.innerHTML = notifications.map(notif => `
+                <div class="p-3 hover:bg-gray-50 cursor-pointer transition ${notif.read ? 'opacity-75' : 'bg-blue-50'}" onclick="markAsRead(${notif.id})">
+                    <div class="flex gap-3"><div class="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center"><i class="fas fa-star text-white text-sm"></i></div>
+                    <div class="flex-1"><p class="font-semibold text-gray-800 text-sm">${notif.title}</p><p class="text-xs text-gray-500">${notif.message}</p><p class="text-xs text-gray-400 mt-1">${new Date(notif.timestamp).toLocaleTimeString()}</p></div>
+                    ${!notif.read ? '<div class="w-2 h-2 bg-blue-600 rounded-full mt-2"></div>' : ''}</div></div>
+            `).join('');
+        }
+        function markAsRead(notifId) { let notifications = getNotifications(); notifications = notifications.map(n => n.id === notifId ? { ...n, read: true } : n); localStorage.setItem('user_notifications', JSON.stringify(notifications)); updateNotificationBadge(); renderNotificationList(); }
+        function clearAllNotifications() { if (confirm('Clear all notifications?')) localStorage.setItem('user_notifications', '[]'); updateNotificationBadge(); renderNotificationList(); }
+        document.getElementById('notificationBell')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            document.getElementById('notificationDropdown').classList.toggle('hidden');
+            let notifications = getNotifications();
+            if (notifications.some(n => !n.read)) { notifications = notifications.map(n => ({ ...n, read: true })); localStorage.setItem('user_notifications', JSON.stringify(notifications)); updateNotificationBadge(); renderNotificationList(); }
+        });
+        window.addEventListener('click', (e) => { const bell = document.getElementById('notificationBell'); const dropdown = document.getElementById('notificationDropdown'); if (bell && dropdown && !bell.contains(e.target) && !dropdown.contains(e.target)) dropdown.classList.add('hidden'); });
+
+        // Mobile menu
+        document.getElementById('mobileMenuBtn')?.addEventListener('click', () => document.getElementById('mobileMenu').classList.remove('hidden'));
+        document.getElementById('closeMenuBtn')?.addEventListener('click', () => document.getElementById('mobileMenu').classList.add('hidden'));
+        document.getElementById('mobileMenu')?.addEventListener('click', (e) => { if (e.target === document.getElementById('mobileMenu')) document.getElementById('mobileMenu').classList.add('hidden'); });
+
+        // Check login
+        if (localStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.href = 'login.html';
+        }
+
+        document.getElementById('moveAllToCartBtn')?.addEventListener('click', moveAllToCart);
+
+        updateNavbar();
+        updateCartCount();
+        updateNotificationBadge();
+        renderNotificationList();
+        loadProfilePhoto();
+        displayWishlist();
+    </script>
+</body>
+</html>

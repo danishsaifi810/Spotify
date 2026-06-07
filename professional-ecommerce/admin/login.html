@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - DA-MART</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95); }
+    </style>
+    <!-- Supabase JS Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Database Config -->
+    <script src="../firebase-config.js"></script>
+</head>
+<body class="bg-gradient-to-br from-gray-900 to-gray-800">
+
+    <div class="min-h-screen flex items-center justify-center">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 gradient-bg rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                    <i class="fas fa-store text-white text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800">DA-MART Admin</h2>
+                <p class="text-gray-500 text-sm mt-1">Login to manage your store</p>
+            </div>
+
+            <form id="adminLoginForm">
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Username</label>
+                    <input type="text" id="adminUsername" required class="w-full border rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 mb-2">Password</label>
+                    <input type="password" id="adminPassword" required class="w-full border rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button type="submit" class="w-full gradient-bg text-white py-2 rounded-xl font-semibold shadow-md hover:shadow-lg transition">Login</button>
+            </form>
+
+            <div class="mt-6 text-center text-sm text-gray-500">
+                <p>Default: <strong>admin</strong> / <strong>admin123</strong></p>
+                <p class="mt-2">Password can be reset from Settings after login.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get password from cloud first, then fallback to local
+        async function getAdminPasswordFromCloud() {
+            try {
+                const { data, error } = await supabase
+                    .from('admin_settings')
+                    .select('password')
+                    .limit(1);
+                
+                if (!error && data && data.length > 0) {
+                    // Save to localStorage for faster access
+                    localStorage.setItem('admin_password', data[0].password);
+                    return data[0].password;
+                }
+            } catch (err) {
+                console.error('Cloud error:', err);
+            }
+            
+            // Fallback to localStorage
+            let pwd = localStorage.getItem('admin_password');
+            if (!pwd) {
+                pwd = 'admin123';
+                localStorage.setItem('admin_password', pwd);
+            }
+            return pwd;
+        }
+
+        document.getElementById('adminLoginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            const storedPwd = await getAdminPasswordFromCloud();
+            
+            if (username === 'admin' && password === storedPwd) {
+                localStorage.setItem('adminLoggedIn', 'true');
+                window.location.href = 'index.html';
+            } else {
+                alert('Invalid credentials! Use admin / correct password');
+            }
+        });
+    </script>
+</body>
+</html>

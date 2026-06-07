@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Products - DA-MART</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95); }
+        .product-card { transition: all 0.3s; cursor: pointer; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -12px rgba(0,0,0,0.15); }
+        .toast { position: fixed; bottom: 80px; right: 20px; background: #10B981; color: white; padding: 12px 24px; border-radius: 12px; z-index: 1000; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .category-scroll { overflow-x: auto; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+        .category-scroll::-webkit-scrollbar { height: 3px; }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <div class="fixed bottom-0 left-0 right-0 bg-white border-t shadow-lg z-50 block md:hidden">
+        <div class="flex justify-around py-2">
+            <a href="index.html" class="flex flex-col items-center py-1 px-3 text-gray-500"><i class="fas fa-home text-xl"></i><span class="text-xs mt-1">Home</span></a>
+            <a href="products.html" class="flex flex-col items-center py-1 px-3 text-blue-600"><i class="fas fa-search text-xl"></i><span class="text-xs mt-1">Shop</span></a>
+            <a href="cart.html" class="flex flex-col items-center py-1 px-3 text-gray-500 relative"><i class="fas fa-shopping-cart text-xl"></i><span id="mobileCartCount" class="absolute -top-1 right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">0</span><span class="text-xs mt-1">Cart</span></a>
+            <a href="profile.html" class="flex flex-col items-center py-1 px-3 text-gray-500"><i class="fas fa-user text-xl"></i><span class="text-xs mt-1">Profile</span></a>
+        </div>
+    </div>
+
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-3 py-2 flex justify-between items-center">
+            <a href="index.html" class="flex items-center space-x-2">
+                <div class="w-8 h-8 gradient-bg rounded-lg flex items-center justify-center"><i class="fas fa-store text-white text-sm"></i></div>
+                <span class="text-lg font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">DA-MART</span>
+            </a>
+            <div class="hidden md:flex items-center bg-gray-100 rounded-full px-3 py-1.5 w-80 focus-within:ring-2 focus-within:ring-blue-500">
+                <i class="fas fa-search text-gray-400 text-sm"></i>
+                <input type="text" placeholder="Search products..." id="searchInput" class="bg-transparent outline-none ml-2 w-full text-sm">
+            </div>
+            <div class="flex items-center space-x-3">
+                <a href="cart.html" class="relative hidden md:block">
+                    <div class="w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center"><i class="fas fa-shopping-cart text-gray-700"></i></div>
+                    <span id="cartCount" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                </a>
+                <a href="login.html" class="hidden md:block gradient-bg text-white px-4 py-1.5 rounded-full text-sm font-semibold">Login</a>
+                <button id="mobileMenuBtn" class="md:hidden w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center"><i class="fas fa-bars text-gray-700"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="md:hidden bg-white px-3 py-2 shadow-sm">
+        <div class="flex items-center bg-gray-100 rounded-full px-3 py-1.5">
+            <i class="fas fa-search text-gray-400 text-sm"></i>
+            <input type="text" placeholder="Search products..." id="mobileSearchInput" class="bg-transparent outline-none ml-2 w-full text-sm">
+        </div>
+    </div>
+
+    <div id="mobileMenu" class="fixed inset-0 bg-black/50 z-50 hidden">
+        <div class="absolute right-0 top-0 bottom-0 w-64 bg-white shadow-xl">
+            <div class="p-4 border-b flex justify-between items-center"><span class="font-bold text-lg">DA-MART</span><button id="closeMenuBtn" class="text-gray-500 text-2xl">&times;</button></div>
+            <div class="p-4 space-y-4">
+                <a href="index.html" class="flex items-center space-x-3 py-2 border-b"><i class="fas fa-home w-5 text-gray-500"></i><span>Home</span></a>
+                <a href="products.html" class="flex items-center space-x-3 py-2 border-b"><i class="fas fa-search w-5 text-blue-600"></i><span class="text-blue-600">Shop</span></a>
+                <a href="cart.html" class="flex items-center space-x-3 py-2 border-b"><i class="fas fa-shopping-cart w-5 text-gray-500"></i><span>Cart</span></a>
+                <a href="profile.html" class="flex items-center space-x-3 py-2 border-b"><i class="fas fa-user w-5 text-gray-500"></i><span>Profile</span></a>
+                <a href="my-orders.html" class="flex items-center space-x-3 py-2 border-b"><i class="fas fa-box w-5 text-gray-500"></i><span>My Orders</span></a>
+                <a href="wishlist.html" class="flex items-center space-x-3 py-2 border-b"><i class="fas fa-heart w-5 text-gray-500"></i><span>Wishlist</span></a>
+                <a href="login.html" class="gradient-bg text-white block text-center py-2 rounded-full mb-2">Login</a>
+                <a href="signup.html" class="border border-blue-600 text-blue-600 block text-center py-2 rounded-full">Signup</a>
+            </div>
+        </div>
+    </div>
+
+    <section class="container mx-auto px-3 py-4 pb-20 md:pb-8">
+        <h1 class="text-2xl font-bold text-gray-800 mb-4">All Products</h1>
+
+        <div class="category-scroll flex flex-nowrap gap-2 mb-4 overflow-x-auto pb-2">
+            <div id="categoryFilters" class="flex gap-2">
+                <button class="category-btn px-3 py-1.5 rounded-full bg-gray-200 text-gray-700 text-sm whitespace-nowrap active" data-category="all">All</button>
+            </div>
+        </div>
+
+        <div class="mb-4 flex justify-end">
+            <select id="sortFilter" class="border rounded-xl px-3 py-1.5 text-sm">
+                <option value="default">Sort by: Default</option>
+                <option value="priceLowHigh">Price: Low to High</option>
+                <option value="priceHighLow">Price: High to Low</option>
+            </select>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3" id="productsGrid">
+            <div class="text-center py-10 col-span-full">Loading products...</div>
+        </div>
+    </section>
+
+    <footer class="bg-gray-900 text-white py-4 mt-8 hidden md:block text-center text-sm">
+        <p>&copy; 2025 DA-MART. All rights reserved.</p>
+    </footer>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script>
+        let currentFilter = 'all';
+        let currentSort = 'default';
+
+        function showToast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2000); }
+
+        // ============ GET PRODUCTS FROM CLOUD ============
+        async function getProducts() {
+            if (typeof loadProducts === 'function') {
+                await loadProducts();
+            }
+            return JSON.parse(localStorage.getItem('products') || '[]');
+        }
+
+        function getCategories() { return JSON.parse(localStorage.getItem('categories') || '[]'); }
+        function getCart() { return JSON.parse(localStorage.getItem('cart') || '[]'); }
+        function saveCart(cart) { localStorage.setItem('cart', JSON.stringify(cart)); updateCartCount(); }
+
+        function updateCartCount() {
+            const cart = getCart();
+            const total = cart.reduce((sum, i) => sum + (i.quantity || 1), 0);
+            document.getElementById('cartCount').innerText = total;
+            const mc = document.getElementById('mobileCartCount');
+            if (mc) mc.innerText = total;
+        }
+
+        async function addToCart(product, event) {
+            if (event) event.stopPropagation();
+            if (product.quantity === 0) { showToast('Out of stock!'); return; }
+            let cart = getCart();
+            const existing = cart.find(i => i.id === product.id);
+            if (existing) { existing.quantity++; } 
+            else { cart.push({ id: product.id, name: product.name, price: product.price, quantity: 1, image: product.image }); }
+            saveCart(cart);
+            showToast(`${product.name} added to cart!`);
+        }
+
+        function sortProducts(products) {
+            if (currentSort === 'priceLowHigh') return [...products].sort((a, b) => a.price - b.price);
+            if (currentSort === 'priceHighLow') return [...products].sort((a, b) => b.price - a.price);
+            return products;
+        }
+
+        async function displayProducts(search = '') {
+            let products = await getProducts();
+            if (currentFilter !== 'all') products = products.filter(p => p.category === currentFilter);
+            if (search) products = products.filter(p => p.name.toLowerCase().includes(search));
+            products = sortProducts(products);
+            const container = document.getElementById('productsGrid');
+            if (products.length === 0) { container.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">No products found</div>'; return; }
+            container.innerHTML = products.map(p => `
+                <div class="product-card bg-white rounded-xl shadow-sm overflow-hidden" onclick="window.location.href='product-detail.html?id=${p.id}'">
+                    <div class="relative overflow-hidden h-36 bg-gray-100">
+                        <img src="${p.image || 'https://via.placeholder.com/300'}" class="w-full h-full object-cover">
+                        ${p.quantity === 0 ? '<div class="absolute inset-0 bg-black/60 flex items-center justify-center"><span class="bg-red-500 text-white px-2 py-0.5 rounded-full text-xs">Out of Stock</span></div>' : ''}
+                        ${p.quantity > 0 && p.quantity <= 5 ? '<div class="absolute top-1 left-1 bg-orange-500 text-white px-1.5 py-0.5 rounded-lg text-xs">Low Stock</div>' : ''}
+                    </div>
+                    <div class="p-2">
+                        <h3 class="font-semibold text-gray-800 text-sm">${p.name}</h3>
+                        <p class="text-xs text-gray-400">${p.category}</p>
+                        <p class="text-blue-600 font-bold text-base mt-1">₹${p.price.toLocaleString()}</p>
+                        ${p.quantity > 0 ? `<button onclick="addToCart({id:${p.id}, name:'${p.name.replace(/'/g, "\\'")}', price:${p.price}, quantity:${p.quantity}, image:'${p.image}'}, event)" class="mt-2 w-full bg-gray-900 text-white py-1.5 rounded-lg text-xs font-semibold">Add to Cart</button>` : `<button disabled class="mt-2 w-full bg-gray-200 text-gray-400 py-1.5 rounded-lg text-xs">Out of Stock</button>`}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function loadCategories() {
+            const cats = getCategories();
+            const container = document.getElementById('categoryFilters');
+            let html = '<button class="category-btn px-3 py-1.5 rounded-full bg-blue-600 text-white text-sm whitespace-nowrap" data-category="all">All</button>';
+            cats.forEach(c => { html += `<button class="category-btn px-3 py-1.5 rounded-full bg-gray-200 text-gray-700 text-sm whitespace-nowrap" data-category="${c.name}">${c.icon ? `<i class="${c.icon} mr-1"></i>` : ''} ${c.name}</button>`; });
+            container.innerHTML = html;
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.category-btn').forEach(b => {
+                        b.classList.remove('bg-blue-600', 'text-white');
+                        b.classList.add('bg-gray-200', 'text-gray-700');
+                    });
+                    this.classList.remove('bg-gray-200', 'text-gray-700');
+                    this.classList.add('bg-blue-600', 'text-white');
+                    currentFilter = this.getAttribute('data-category');
+                    const searchVal = document.getElementById('searchInput')?.value || document.getElementById('mobileSearchInput')?.value || '';
+                    displayProducts(searchVal.toLowerCase());
+                });
+            });
+        }
+
+        function handleSearch(v) { displayProducts(v.toLowerCase()); }
+        document.getElementById('searchInput')?.addEventListener('input', e => handleSearch(e.target.value));
+        document.getElementById('mobileSearchInput')?.addEventListener('input', e => handleSearch(e.target.value));
+        document.getElementById('sortFilter')?.addEventListener('change', e => { currentSort = e.target.value; const searchVal = document.getElementById('searchInput')?.value || ''; displayProducts(searchVal.toLowerCase()); });
+
+        document.getElementById('mobileMenuBtn')?.addEventListener('click', () => document.getElementById('mobileMenu').classList.remove('hidden'));
+        document.getElementById('closeMenuBtn')?.addEventListener('click', () => document.getElementById('mobileMenu').classList.add('hidden'));
+        document.getElementById('mobileMenu')?.addEventListener('click', (e) => { if (e.target === document.getElementById('mobileMenu')) document.getElementById('mobileMenu').classList.add('hidden'); });
+
+        // 🔥 REAL-TIME SYNC WITH ADMIN
+        window.addEventListener('storage', async (e) => {
+            if (e.key === 'products') {
+                console.log('Products updated by admin, refreshing...');
+                const searchVal = document.getElementById('searchInput')?.value || '';
+                await displayProducts(searchVal.toLowerCase());
+                updateCartCount();
+            }
+            if (e.key === 'categories') {
+                console.log('Categories updated, refreshing...');
+                loadCategories();
+            }
+        });
+
+        // Periodic check for sync (backup)
+        setInterval(async () => {
+            let currentProducts = JSON.stringify(await getProducts());
+            let lastProducts = localStorage.getItem('_lastProductsCheck');
+            if (currentProducts !== lastProducts) {
+                localStorage.setItem('_lastProductsCheck', currentProducts);
+                const searchVal = document.getElementById('searchInput')?.value || '';
+                displayProducts(searchVal.toLowerCase());
+            }
+        }, 5000);
+
+        async function init() {
+            loadCategories();
+            await displayProducts();
+            updateCartCount();
+        }
+        init();
+    </script>
+</body>
+</html>
